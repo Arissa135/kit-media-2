@@ -1,0 +1,4250 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kit Media Kartun 3D: Flashcard Recap (7.1.1–7.1.3) & Escape Room (7.1.4)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-cream: #fffdf5;
+      --surface-card: #ffffff;
+      --surface-muted: #f8f6ff;
+
+      --text-main: #23253a;
+      --text-muted: #5d6382;
+      --border-ink: #2b2d42;
+      --border-soft: #dfd9f7;
+
+      --pastel-pink: #ff6b9d;
+      --pastel-pink-bg: #fff0f6;
+      --pastel-pink-dark: #c93b6b;
+
+      --pastel-mint: #2ec4a6;
+      --pastel-mint-bg: #e5fbf5;
+      --pastel-mint-dark: #187a67;
+
+      --pastel-lavender: #846ef5;
+      --pastel-lavender-bg: #f1eeff;
+      --pastel-lavender-dark: #523dc2;
+
+      --pastel-yellow: #ffb703;
+      --pastel-yellow-bg: #fff9e6;
+      --pastel-yellow-dark: #a66a00;
+
+      --pastel-sky: #3fa9f5;
+      --pastel-sky-bg: #ebf7ff;
+
+      --error-coral: #ef476f;
+      --error-bg: #fff0f3;
+
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+
+      --cartoon-shadow: 0 5px 0 #2b2d42;
+      --cartoon-shadow-sm: 0 3px 0 #2b2d42;
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(#e5dfff 1.5px, transparent 1.5px),
+        radial-gradient(circle at 12% 10%, rgba(255, 182, 193, 0.28) 0%, transparent 35%),
+        radial-gradient(circle at 88% 12%, rgba(167, 243, 208, 0.35) 0%, transparent 38%);
+      background-size: 26px 26px, 100% 100%, 100% 100%;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; }
+    :focus-visible { outline: 3px solid var(--pastel-yellow); outline-offset: 2px; }
+
+    .page-grid {
+      display: grid;
+      gap: 1.2rem;
+      padding: 1.2rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header Kartun Ceria */
+    .mission-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f5f0ff 55%, #e8fbf5 100%);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem 1.45rem;
+      box-shadow: var(--cartoon-shadow);
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--pastel-lavender-dark);
+      background: var(--pastel-yellow-bg);
+      border: 2px solid var(--border-ink);
+      padding: 0.28rem 0.85rem;
+      border-radius: var(--radius-pill);
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .mission-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--text-main);
+      margin: 0.1rem 0 0 0;
+    }
+    .mission-title span { color: var(--pastel-pink); text-shadow: 1px 1px 0 var(--border-ink); }
+
+    .mission-subtitle {
+      color: var(--text-muted);
+      max-width: 88ch;
+      margin: 0;
+      font-size: 0.93rem;
+    }
+
+    /* =====================================================================
+       MOD 1: PENTAS NOTA FLASHCARD KARTUN 3D (RECAP 7.1.1 - 7.1.3)
+       ===================================================================== */
+    .flashcard-stage-wrap {
+      display: grid;
+      gap: 1.15rem;
+      animation: popBubble 0.35s var(--ease-bounce);
+    }
+
+    .fc-banner {
+      background: linear-gradient(135deg, var(--pastel-yellow-bg) 0%, var(--pastel-pink-bg) 100%);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.3rem;
+      box-shadow: var(--cartoon-shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .fc-tabs-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .fc-tab-btn {
+      background: #ffffff;
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 0.15rem;
+      transition: transform 0.16s var(--ease-bounce), background 0.16s ease;
+    }
+    .fc-tab-btn:hover { transform: translateY(-3px); }
+    .fc-tab-btn.is-active {
+      background: var(--pastel-lavender-bg);
+      box-shadow: var(--cartoon-shadow-sm);
+    }
+    .fc-tab-btn.is-viewed {
+      border-color: var(--pastel-mint-dark);
+    }
+    .fc-tab-sp {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--pastel-lavender-dark);
+      text-transform: uppercase;
+    }
+    .fc-tab-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .fc-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    /* Kad 3D Flip Interaktif (CSS 3D Perspective + Animasi Melantun) */
+    .fc-3d-scene {
+      perspective: 1400px;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fc-3d-card {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 440px;
+      transform-style: preserve-3d;
+      transition: transform 0.7s var(--ease-bounce);
+      cursor: pointer;
+    }
+
+    .fc-3d-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #ffffff;
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--cartoon-shadow);
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .fc-face-front {
+      background: linear-gradient(165deg, #ffffff 0%, #f4f1ff 60%, #fff4f8 100%);
+    }
+
+    .fc-face-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(165deg, #ffffff 0%, #e7fbf5 65%, #fffbe6 100%);
+    }
+
+    .fc-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .fc-cartoon-hero {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #ffffff;
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      box-shadow: var(--cartoon-shadow-sm);
+    }
+
+    .fc-mascot-emoji {
+      font-size: 3.1rem;
+      line-height: 1;
+      animation: floatMascot 2.6s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .fc-speech-box h3 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      margin: 0 0 0.25rem 0;
+      color: var(--text-main);
+    }
+    .fc-speech-box p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .fc-formula-highlight {
+      background: var(--pastel-yellow-bg);
+      border: 2.5px dashed var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      text-align: center;
+    }
+    .fc-formula-highlight .big-eq {
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--pastel-lavender-dark);
+      display: block;
+      margin-top: 0.25rem;
+    }
+
+    .fc-example-box {
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.05rem;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .fc-flip-prompt {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--pastel-pink-dark);
+      background: var(--pastel-pink-bg);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-pill);
+      padding: 0.35rem 0.9rem;
+      align-self: center;
+    }
+
+    /* Pentas Mini 3D dalam Flashcard */
+    .fc-mini-3d-panel {
+      background: #ffffff;
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--cartoon-shadow);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .fc-3d-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-ink);
+      background: linear-gradient(180deg, #bfe6ff 0%, #eaf6ff 60%, #f8f2ff 100%);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #fc-three-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #fc-three-canvas:active { cursor: grabbing; }
+    #fc-labels-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Panel Ubah Suai Kartun & Nota (Untuk Pembentang / Guru) */
+    .customizer-drawer {
+      background: var(--pastel-sky-bg);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      display: grid;
+      gap: 0.85rem;
+      animation: popBubble 0.25s var(--ease-bounce);
+    }
+
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .fc-nav-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      background: #ffffff;
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1.2rem;
+      box-shadow: var(--cartoon-shadow-sm);
+    }
+
+    /* =====================================================================
+       MOD 2: ESCAPE ROOM KARTUN 3D (7.1.4)
+       ===================================================================== */
+    .student-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface-card);
+      border: 2.5px solid var(--border-ink);
+      border-left: 8px solid var(--pastel-mint);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.15rem;
+      box-shadow: var(--cartoon-shadow-sm);
+    }
+
+    .student-profile-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .cadet-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--pastel-yellow-bg);
+      border: 2.5px solid var(--border-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      flex-shrink: 0;
+    }
+
+    .student-info-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .student-info-item strong { color: var(--text-main); font-weight: 700; }
+
+    /* HUD Metrik */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .hud-tile {
+      background: var(--surface-card);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--cartoon-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .hud-tile.is-mint { background: var(--pastel-mint-bg); }
+    .hud-tile.is-pink { background: var(--pastel-pink-bg); }
+    .hud-tile.is-lavender { background: var(--pastel-lavender-bg); }
+    .hud-tile.is-yellow { background: var(--pastel-yellow-bg); }
+
+    .hud-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+    }
+
+    .hud-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-value.is-mint { color: var(--pastel-mint-dark); }
+    .hud-value.is-pink { color: var(--pastel-pink-dark); }
+    .hud-value.is-lavender { color: var(--pastel-lavender-dark); }
+    .hud-value.is-yellow { color: var(--pastel-yellow-dark); }
+    .hud-caption { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin: 2px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pastel-mint), var(--pastel-yellow));
+      transition: width 0.4s var(--ease-bounce);
+    }
+
+    /* Pemilih Aras & Node PIN */
+    .sector-bar {
+      display: grid;
+      gap: 0.9rem;
+      background: var(--surface-card);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem;
+      box-shadow: var(--cartoon-shadow);
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .level-btn {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      transition: transform 0.18s var(--ease-bounce), background 0.18s ease;
+    }
+    .level-btn:hover { transform: translateY(-3px); background: #ffffff; }
+    .level-btn.is-active { background: var(--pastel-lavender-bg); color: var(--text-main); box-shadow: var(--cartoon-shadow-sm); }
+    .level-btn.is-completed { background: var(--pastel-mint-bg); }
+
+    .level-btn-header { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .level-btn-code { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--pastel-lavender-dark); }
+    .level-done-tag { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; color: #ffffff; background: var(--pastel-mint); border: 1.5px solid var(--border-ink); padding: 1px 8px; border-radius: var(--radius-pill); }
+    .level-btn-title { font-family: var(--font-display); font-weight: 700; font-size: 1.06rem; color: var(--text-main); }
+    .level-btn-meta { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+
+    .pin-strip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      border-top: 2px dashed var(--border-soft);
+      padding-top: 0.8rem;
+    }
+
+    .pin-nodes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pin-node {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-height: 36px;
+      min-width: 72px;
+      padding: 0.25rem 0.55rem;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.15s var(--ease-bounce);
+    }
+    .pin-node:hover { transform: translateY(-2px); color: var(--text-main); }
+    .pin-node.is-current { background: var(--pastel-yellow); color: var(--text-main); box-shadow: 0 3px 0 var(--border-ink); }
+    .pin-node.is-solved { background: var(--pastel-mint-bg); color: var(--pastel-mint-dark); }
+
+    /* Bar Muat Turun Laporan PDF */
+    .pdf-export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: linear-gradient(135deg, var(--pastel-mint-bg) 0%, var(--pastel-sky-bg) 100%);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1.05rem;
+    }
+
+    /* Ruang Kerja Utama Game */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .pastel-panel {
+      background: var(--surface-card);
+      border: 2.5px solid var(--border-ink);
+      box-shadow: var(--cartoon-shadow);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: grid;
+      gap: 0.95rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .panel-title { font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; margin: 0; color: var(--text-main); }
+
+    .badge-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-ink);
+      color: var(--pastel-mint-dark);
+      background: var(--pastel-mint-bg);
+      white-space: nowrap;
+    }
+    .badge-tag.is-pink { color: var(--pastel-pink-dark); background: var(--pastel-pink-bg); }
+    .badge-tag.is-yellow { color: var(--pastel-yellow-dark); background: var(--pastel-yellow-bg); }
+    .badge-tag.is-lavender { color: var(--pastel-lavender-dark); background: var(--pastel-lavender-bg); }
+
+    /* Pentas 3D Kartun Interaktif */
+    .diorama-frame {
+      background: linear-gradient(180deg, #dff3ff 0%, #f3ecff 100%);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .camera-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      background: #ffffff;
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-ink);
+    }
+
+    .camera-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .scanner-coords {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--pastel-lavender-dark);
+      font-weight: 700;
+      background: var(--pastel-lavender-bg);
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-ink);
+    }
+
+    .canvas-3d-wrapper {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: linear-gradient(180deg, #bfe6ff 0%, #eaf6ff 58%, #f8f2ff 100%);
+      border: 2px solid var(--border-ink);
+      touch-action: none;
+    }
+
+    #three-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #three-canvas:active { cursor: grabbing; }
+
+    /* Buih Dialog Kartun (Comic Speech Bubble) */
+    .comic-speech-bubble {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      max-width: 390px;
+      background: #ffffff;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 16px;
+      padding: 0.48rem 0.8rem;
+      box-shadow: 0 3px 0 var(--border-ink);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      pointer-events: none;
+      z-index: 5;
+      animation: popBubble 0.3s var(--ease-bounce);
+    }
+    .comic-avatar-face {
+      font-size: 1.45rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .comic-speech-text {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.28;
+    }
+
+    /* Lapisan Label 3D Terapung */
+    #labels-3d-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-label-3d {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 var(--border-ink);
+      border: 2px solid var(--border-ink);
+      transition: opacity 0.15s ease;
+    }
+    .float-label-3d.is-start { background: var(--pastel-mint-bg); color: var(--pastel-mint-dark); }
+    .float-label-3d.is-target { background: var(--pastel-pink-bg); color: var(--pastel-pink-dark); }
+    .float-label-3d.is-helper { background: var(--pastel-yellow-bg); color: var(--pastel-yellow-dark); }
+    .float-label-3d.is-axis { background: rgba(255,255,255,0.92); color: var(--pastel-lavender-dark); border: 1.5px solid #9f8ef7; box-shadow: none; font-size: 0.68rem; padding: 1px 6px; }
+    .float-label-3d.is-hazard { background: #ffe0e9; color: #b82942; font-size: 0.68rem; }
+
+    .camera-hint-pill {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border-ink);
+      border-radius: var(--radius-pill);
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-main);
+      pointer-events: none;
+    }
+
+    .grid-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding-top: 0.25rem;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.5px solid var(--border-ink); }
+    .legend-dot.is-mint { background: var(--pastel-mint); }
+    .legend-dot.is-pink { background: var(--pastel-pink); }
+    .legend-dot.is-yellow { background: var(--pastel-yellow); }
+    .legend-dot.is-hazard { background: var(--error-coral); border-radius: 3px; }
+
+    .formula-toggle-wrap {
+      border-top: 2px dashed var(--border-soft);
+      padding-top: 0.75rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .formula-box {
+      background: var(--pastel-sky-bg);
+      border: 2px solid var(--border-ink);
+      border-left: 6px solid var(--pastel-sky);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      display: grid;
+      gap: 0.3rem;
+    }
+    .formula-math { font-family: var(--font-mono); font-size: 0.85rem; color: #154c73; font-weight: 700; }
+
+    .question-scenario {
+      color: var(--text-main);
+      margin: 0;
+      font-size: 0.96rem;
+      background: var(--surface-muted);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-ink);
+      border-left: 6px solid var(--pastel-pink);
+    }
+    .coords-pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .coord-chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.65rem;
+      background: var(--pastel-lavender-bg);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+    }
+    .coord-chip strong { color: var(--pastel-lavender-dark); }
+
+    /* Butang Gaya Kartun Tactile */
+    .btn-pastel {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2.5px solid var(--border-ink);
+      box-shadow: var(--cartoon-shadow-sm);
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 0.95rem;
+      min-height: 42px;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform 0.14s var(--ease-bounce), box-shadow 0.14s ease;
+    }
+    .btn-pastel:hover:not(:disabled) { transform: translateY(-2px); background: var(--surface-muted); }
+    .btn-pastel:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--border-ink); }
+    .btn-pastel:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-pastel.is-mint { background: var(--pastel-mint); color: #ffffff; }
+    .btn-pastel.is-mint:hover:not(:disabled) { background: #26ab90; }
+
+    .btn-pastel.is-pink { background: var(--pastel-pink); color: #ffffff; }
+    .btn-pastel.is-pink:hover:not(:disabled) { background: #f2578b; }
+
+    .btn-pastel.is-lavender { background: var(--pastel-lavender); color: #ffffff; }
+    .btn-pastel.is-lavender:hover:not(:disabled) { background: #725be3; }
+
+    .btn-pastel.is-yellow { background: var(--pastel-yellow); color: var(--text-main); }
+    .btn-pastel.is-yellow:hover:not(:disabled) { background: #f5ae00; }
+
+    .btn-pastel.is-sm { min-height: 34px; padding: 0.28rem 0.68rem; font-size: 0.78rem; }
+
+    .hint-box {
+      background: var(--pastel-yellow-bg);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      display: grid;
+      gap: 0.25rem;
+      animation: popBubble 0.25s var(--ease-bounce);
+    }
+    .hint-title { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--pastel-yellow-dark); margin: 0; }
+    .hint-text { color: var(--text-main); margin: 0; font-size: 0.92rem; }
+
+    /* Pad Kekunci Digital */
+    .pin-form { display: grid; gap: 0.85rem; }
+    .input-group { display: grid; gap: 0.3rem; }
+    .input-label { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-main); }
+    .pin-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.55rem; align-items: end; }
+
+    .pin-input, .text-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.55rem 0.85rem;
+      background: var(--surface-muted);
+      color: var(--text-main);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .pin-input { font-size: 1.15rem; letter-spacing: 0.06em; background: #ffffff; }
+    .pin-input:focus, .text-input:focus { outline: none; background: #ffffff; box-shadow: 0 0 0 3px rgba(255, 183, 3, 0.35); }
+
+    .keypad-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+    .key-btn {
+      min-height: 46px;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 var(--border-ink);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s var(--ease-bounce);
+    }
+    .key-btn:hover { background: var(--pastel-lavender-bg); transform: translateY(-2px); }
+    .key-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border-ink); }
+    .key-btn.is-action { font-size: 0.76rem; text-transform: uppercase; color: var(--pastel-pink-dark); background: var(--pastel-pink-bg); }
+    .key-btn.is-submit { grid-column: span 2; background: var(--pastel-mint); color: #ffffff; font-size: 0.85rem; }
+    .key-btn.is-submit:hover { background: #26ab90; color: #ffffff; }
+
+    .feedback-banner {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 2.5px solid var(--border-ink);
+      background: var(--surface-muted);
+      display: grid;
+      gap: 0.25rem;
+      animation: popBubble 0.25s var(--ease-bounce);
+    }
+    .feedback-banner.is-success { background: var(--pastel-mint-bg); }
+    .feedback-banner.is-error { background: var(--error-bg); animation: shakeError 0.35s ease; }
+    .feedback-heading { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; margin: 0; }
+    .feedback-banner.is-success .feedback-heading { color: var(--pastel-mint-dark); }
+    .feedback-banner.is-error .feedback-heading { color: #b82942; }
+
+    .solution-card {
+      background: var(--pastel-lavender-bg);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      display: grid;
+      gap: 0.4rem;
+      animation: popBubble 0.25s var(--ease-bounce);
+    }
+    .solution-title { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--pastel-lavender-dark); margin: 0; }
+    .solution-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.3rem; font-size: 0.9rem; color: var(--text-main); }
+    .solution-steps code { font-family: var(--font-mono); color: var(--pastel-pink-dark); background: #ffffff; padding: 0.1rem 0.35rem; border-radius: 6px; border: 1.5px solid var(--border-ink); }
+
+    .nav-actions-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding-top: 0.25rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 37, 58, 0.58);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border: 3px solid var(--border-ink);
+      box-shadow: 0 8px 0 var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: grid;
+      gap: 1rem;
+      animation: popBubble 0.28s var(--ease-bounce);
+    }
+
+    .report-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+
+    .mission-footer {
+      border-top: 2px dashed var(--border-soft);
+      padding-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes popBubble {
+      0% { opacity: 0; transform: scale(0.94) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes floatMascot {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
+    }
+
+    /* Paparan Khas Cetakan / Muat Turun PDF */
+    #pdf-print-sheet { display: none; }
+
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      #student-workspace-root, .modal-backdrop { display: none !important; }
+      #pdf-print-sheet {
+        display: block !important;
+        padding: 18px 24px;
+        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+        color: #111827;
+      }
+      .pdf-header-box {
+        border: 2px solid #8b78e6;
+        background: #f6f4ff;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+      }
+      .pdf-header-box h1 { margin: 0 0 4px 0; font-size: 18pt; color: #3b2d8a; }
+      .pdf-header-box p { margin: 0; font-size: 10pt; color: #4b5563; }
+      .pdf-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        font-size: 10.5pt;
+      }
+      .pdf-summary-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .pdf-kpi {
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+      }
+      .pdf-kpi span { display: block; font-size: 8.5pt; color: #64748b; text-transform: uppercase; }
+      .pdf-kpi strong { display: block; font-size: 14pt; color: #1e293b; margin-top: 2px; }
+      .pdf-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+      .pdf-table th { background: #eef2ff; color: #312e81; border: 1px solid #c7d2fe; padding: 7px 8px; text-align: left; }
+      .pdf-table td { border: 1px solid #e2e8f0; padding: 6px 8px; }
+      .pdf-footer-note {
+        margin-top: 16px;
+        font-size: 9pt;
+        color: #64748b;
+        border-top: 1px dashed #cbd5e1;
+        padding-top: 8px;
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid, .fc-workspace { grid-template-columns: 1fr; }
+      .hud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .customizer-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: 0.85rem; gap: 0.85rem; }
+      .level-tabs, .fc-tabs-row { grid-template-columns: 1fr; }
+      .canvas-3d-wrapper { height: 350px; }
+      .fc-3d-card { min-height: 490px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid" id="student-workspace-root">
+    <!-- Header Utama -->
+    <header class="mission-header">
+      <div class="header-top-row">
+        <p class="kicker-pill">
+          🎨 KIT MEDIA KARTUN 3D // MATEMATIK TINGKATAN 2 (BAB 7: KOORDINAT)
+        </p>
+        <div class="header-actions">
+          <button type="button" class="btn-pastel is-lavender is-sm" id="btn-switch-mode" onclick="toggleAppStage()">
+            🃏 Nota Flashcard 3D (7.1.1–7.1.3)
+          </button>
+          <button type="button" class="btn-pastel is-yellow is-sm" id="btn-toggle-sound" onclick="toggleSoundMute()">
+            🔊 Bunyi: AKTIF
+          </button>
+          <button type="button" class="btn-pastel is-sm hidden" id="btn-reset-mission" onclick="handleResetClick(this)">
+            🔄 Mula Semula
+          </button>
+        </div>
+      </div>
+      <h1 class="mission-title">Dunia Kartun 3D: <span>Nota Recap & Misi Menyelamat Grid</span></h1>
+      <p class="mission-subtitle" id="header-dynamic-desc">
+        <strong>Fasa 1 (Set Induksi & Recap 7.1.1–7.1.3):</strong> Terokai Nota Flashcard Kartun 3D berputar bersama Robo-Kiko untuk mengimbas kembali asas koordinat & Teorem Pythagoras sebelum memulakan Misi Escape Room 3D (7.1.4)!
+      </p>
+    </header>
+
+    <!-- ===================================================================
+         BAHAGIAN A: NOTA FLASHCARD KARTUN 3D (RECAP 7.1.1 - 7.1.3)
+         =================================================================== -->
+    <section class="flashcard-stage-wrap" id="flashcard-stage" aria-label="Nota Flashcard Kartun 3D">
+      <div class="fc-banner">
+        <div>
+          <span class="badge-tag is-yellow">✨ SET INDUKSI // RECAP PANTAS SEBELUM MAIN</span>
+          <h2 class="panel-title" style="margin-top: 0.35rem;">Kad Imbas Kartun 3D: Asas Koordinat (7.1.1 – 7.1.3)</h2>
+          <p class="hud-caption" style="margin: 0.15rem 0 0 0;">
+            Klik kad untuk pusingkan 3D (Depan & Belakang), seret model 3D di sebelah kanan, atau klik <strong>"Ubah Suai Kartun & Nota"</strong> untuk sunting sendiri!
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-pastel is-yellow is-sm" onclick="toggleCustomizerPanel()">
+            🎨 Ubah Suai Kartun & Nota
+          </button>
+          <button type="button" class="btn-pastel is-mint" onclick="enterEscapeRoomGame()">
+            🚀 Terus ke Game 3D (7.1.4) →
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Ubah Suai Kartun & Nota (Boleh diedit terus oleh pengguna/pembentang) -->
+      <div class="customizer-drawer hidden" id="customizer-drawer">
+        <div class="panel-header">
+          <span class="hud-label" style="color: #154c73;">🛠️ STUDIO UBAH SUAI KARTUN & NOTA FLASHCARD (SIMPAN AUTOMATIK)</span>
+          <button type="button" class="btn-pastel is-sm" onclick="resetFlashcardsDefault()">↩️ Reset Asal</button>
+        </div>
+        <div class="customizer-grid">
+          <div class="input-group">
+            <label class="input-label" for="edit-fc-mascot">Pilih Watak Kartun Maskot</label>
+            <select id="edit-fc-mascot" class="text-input" onchange="applyFlashcardEdit()">
+              <option value="🤖">🤖 Robo-Kiko (Robot Penjelajah)</option>
+              <option value="🦊">🦊 Rubah Pintar (Matematik)</option>
+              <option value="🐼">🐼 Panda Angkasa</option>
+              <option value="🦄">🦄 Unikorn Pelangi</option>
+              <option value="🦖">🦖 Dino Comel</option>
+              <option value="🧙‍♂️">🧙‍♂️ Ahli Sihir Grid</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="edit-fc-theme">Tema Warna Kad & Pulau 3D</label>
+            <select id="edit-fc-theme" class="text-input" onchange="applyFlashcardEdit()">
+              <option value="lavender">💜 Ungu Lavender & Merah Jambu</option>
+              <option value="mint">🌿 Hijau Pudina & Kuning</option>
+              <option value="sky">🩵 Biru Langit & Oren Pastel</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="edit-fc-title">Tajuk Kad Semasa</label>
+            <input type="text" id="edit-fc-title" class="text-input" oninput="applyFlashcardEdit()">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="edit-fc-formula">Rumus / Konsep Utama</label>
+            <input type="text" id="edit-fc-formula" class="text-input" oninput="applyFlashcardEdit()">
+          </div>
+          <div class="input-group" style="grid-column: 1 / -1;">
+            <label class="input-label" for="edit-fc-front">Nota Ringkas (Depan Kad)</label>
+            <input type="text" id="edit-fc-front" class="text-input" oninput="applyFlashcardEdit()">
+          </div>
+          <div class="input-group" style="grid-column: 1 / -1;">
+            <label class="input-label" for="edit-fc-example">Contoh Pantas & Tip Mudah Ingat (Belakang Kad)</label>
+            <input type="text" id="edit-fc-example" class="text-input" oninput="applyFlashcardEdit()">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Tab Standard Pembelajaran (7.1.1, 7.1.2, 7.1.3) -->
+      <div class="fc-tabs-row" role="tablist" aria-label="Pilih Kad Imbas 7.1.1 hingga 7.1.3">
+        <button type="button" class="fc-tab-btn is-active" id="fc-tab-0" onclick="selectFlashcard(0)">
+          <span class="fc-tab-sp">SP 7.1.1 // KAD 01</span>
+          <span class="fc-tab-name" id="fc-tab-title-0">Maksud Jarak & Satah Cartes</span>
+        </button>
+        <button type="button" class="fc-tab-btn" id="fc-tab-1" onclick="selectFlashcard(1)">
+          <span class="fc-tab-sp">SP 7.1.2 // KAD 02</span>
+          <span class="fc-tab-name" id="fc-tab-title-1">Jarak Selari Paksi-x & Paksi-y</span>
+        </button>
+        <button type="button" class="fc-tab-btn" id="fc-tab-2" onclick="selectFlashcard(2)">
+          <span class="fc-tab-sp">SP 7.1.3 // KAD 03</span>
+          <span class="fc-tab-name" id="fc-tab-title-2">Jarak Condong & Teorem Pythagoras</span>
+        </button>
+      </div>
+
+      <!-- Ruang Kerja Flashcard 3D Flip + Pentas Diorama 3D Kartun -->
+      <div class="fc-workspace">
+        <!-- Kiri: Kad 3D Boleh Pusing (3D Flip Card) -->
+        <div class="fc-3d-scene">
+          <div class="fc-3d-card" id="fc-3d-card" onclick="flipFlashcard()">
+            <!-- Muka Hadapan Kad -->
+            <div class="fc-face fc-face-front" id="fc-face-front">
+              <div class="fc-card-top">
+                <span class="badge-tag is-lavender" id="fc-sp-badge">SP 7.1.1 // RECAP 1/3</span>
+                <span class="badge-tag is-pink">MUKA DEPAN (KONSEP)</span>
+              </div>
+
+              <div class="fc-cartoon-hero">
+                <div class="fc-mascot-emoji" id="fc-mascot-front">🤖</div>
+                <div class="fc-speech-box">
+                  <h3 id="fc-front-title">Maksud Jarak Antara Dua Titik</h3>
+                  <p id="fc-front-desc">Jarak ialah ukuran panjang lintasan terpendek yang menyambungkan dua titik pada satah Cartes (x, y).</p>
+                </div>
+              </div>
+
+              <div class="fc-formula-highlight">
+                <span class="hud-label" style="color: var(--pastel-yellow-dark);">💡 KATA KUNCI UTAMA</span>
+                <span class="big-eq" id="fc-front-formula">Koordinat = (x, y) • Unit Jarak</span>
+              </div>
+
+              <div class="fc-flip-prompt">
+                🔄 Klik mana-mana bahagian kad ini untuk pusing 3D & lihat contoh!
+              </div>
+            </div>
+
+            <!-- Muka Belakang Kad -->
+            <div class="fc-face fc-face-back" id="fc-face-back">
+              <div class="fc-card-top">
+                <span class="badge-tag" id="fc-sp-badge-back">SP 7.1.1 // CONTOH PANTAS</span>
+                <span class="badge-tag is-yellow">MUKA BELAKANG (APLIKASI)</span>
+              </div>
+
+              <div class="fc-cartoon-hero">
+                <div class="fc-mascot-emoji" id="fc-mascot-back">🤖</div>
+                <div class="fc-speech-box">
+                  <h3>Contoh & Tip Mudah Ingat!</h3>
+                  <p id="fc-back-example">Jika titik A berada di (2, 3), bergerak 2 langkah ke kanan (paksi-x) dan 3 langkah ke atas (paksi-y).</p>
+                </div>
+              </div>
+
+              <div class="fc-example-box">
+                <span class="hud-label" style="color: var(--pastel-mint-dark);">🎯 SEMAK VISUAL DI SEBELAH KANAN</span>
+                <p class="hint-text" id="fc-back-tip">
+                  Perhatikan model 3D di sebelah kanan! Anda boleh seret dan pusingkan pulau 3D untuk melihat kedudukan titik secara nyata.
+                </p>
+              </div>
+
+              <div class="fc-flip-prompt" style="background: var(--pastel-mint-bg); color: var(--pastel-mint-dark);">
+                🔄 Klik semula untuk pusing ke muka depan kad
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanan: Visualisasi Model Kartun 3D Interaktif untuk Flashcard -->
+        <div class="fc-mini-3d-panel">
+          <div class="panel-header">
+            <h3 class="panel-title" style="font-size: 1.08rem;">🧊 Demo Visual Kartun 3D</h3>
+            <button type="button" class="btn-pastel is-lavender is-sm" onclick="flipFlashcard()">
+              🔄 Pusing Kad 3D
+            </button>
+          </div>
+
+          <div class="fc-3d-canvas-box" id="fc-3d-canvas-box">
+            <canvas id="fc-three-canvas"></canvas>
+            <div id="fc-labels-overlay"></div>
+            <div class="camera-hint-pill">🖱️ Seret untuk pusing model 3D</div>
+          </div>
+
+          <div class="formula-box" style="margin: 0;">
+            <span class="hud-label" style="color: #1b5e8a;" id="fc-visual-caption-title">Apa yang ditunjukkan dalam 3D:</span>
+            <p class="hint-text" id="fc-visual-caption" style="font-size: 0.88rem;">
+              Robo-Kiko berdiri pada satah Cartes 3D dengan paksi-x (mengufuk) dan paksi-y (mencancang).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Flashcard ke Game Utama -->
+      <div class="fc-nav-footer">
+        <button type="button" class="btn-pastel" id="btn-fc-prev" onclick="navigateFlashcard(-1)">
+          ← Kad Sebelumnya
+        </button>
+        <span class="hud-label" id="fc-progress-text">KAD IMBAS 1 DARIPADA 3 (RECAP 7.1.1 – 7.1.3)</span>
+        <div class="header-actions">
+          <button type="button" class="btn-pastel is-lavender" id="btn-fc-next" onclick="navigateFlashcard(1)">
+            Kad Seterusnya →
+          </button>
+          <button type="button" class="btn-pastel is-mint" onclick="enterEscapeRoomGame()">
+            🎮 Mula Misi Escape Room 3D (7.1.4)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         BAHAGIAN B: GAME ESCAPE ROOM KARTUN 3D (SP 7.1.4)
+         =================================================================== -->
+    <div id="game-stage-container" class="hidden" style="display: grid; gap: 1.2rem;">
+      <!-- Kad Profil Murid -->
+      <section class="student-bar" aria-label="Maklumat Calon Murid">
+        <div class="student-profile-wrap">
+          <div class="cadet-avatar" id="game-student-avatar" aria-hidden="true">🤖</div>
+          <div class="student-info-group">
+            <span class="student-info-item">NAMA MURID: <strong id="display-student-name">Belum Ditetapkan</strong></span>
+            <span class="student-info-item">KELAS: <strong id="display-student-class">—</strong></span>
+            <span class="student-info-item">NAMA GURU: <strong id="display-teacher-name">—</strong></span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-pastel is-yellow is-sm" onclick="showFlashcardStage()">
+            🃏 Imbas Semula Nota 3D
+          </button>
+          <button type="button" class="btn-pastel is-lavender is-sm" onclick="openStudentModal(true)">
+            ✏️ Tukar Profil
+          </button>
+        </div>
+      </section>
+
+      <!-- HUD Metrik Status -->
+      <section class="hud-grid" aria-label="Status Misi Semasa">
+        <div class="hud-tile is-mint">
+          <span class="hud-label">⏱️ Masa Misi</span>
+          <span class="hud-value is-mint" id="hud-timer">00:00</span>
+          <span class="hud-caption">Pemasa aktif</span>
+        </div>
+        <div class="hud-tile is-pink">
+          <span class="hud-label">⭐ Skor Bintang</span>
+          <span class="hud-value is-pink" id="hud-score">0</span>
+          <span class="hud-caption">+100 mata setiap PIN tepat</span>
+        </div>
+        <div class="hud-tile is-lavender">
+          <span class="hud-label">🔓 Kemajuan Aras</span>
+          <span class="hud-value is-lavender" id="hud-level-progress">0 / 10</span>
+          <div class="progress-track"><div class="progress-fill" id="hud-progress-bar"></div></div>
+          <span class="hud-caption" id="hud-progress">Jumlah semua aras: 0 / 30</span>
+        </div>
+        <div class="hud-tile is-yellow">
+          <span class="hud-label">📄 Status Laporan PDF</span>
+          <span class="hud-value is-yellow" id="hud-door-status">SEDIA</span>
+          <span class="hud-caption" id="hud-door-caption">Boleh muat turun PDF bila-bila masa</span>
+        </div>
+      </section>
+
+      <!-- Pemilih Aras & Node PIN -->
+      <section class="sector-bar" aria-label="Pemilih Aras dan Soalan">
+        <div class="level-tabs" role="tablist" aria-label="Tiga Aras Kesukaran">
+          <button type="button" role="tab" aria-selected="true" class="level-btn is-active" id="tab-level-0" onclick="selectLevel(0)">
+            <div class="level-btn-header">
+              <span class="level-btn-code">Sektor 01 // Aras Asas</span>
+              <span class="level-done-tag hidden" id="badge-done-0">✓ LENGKAP</span>
+            </div>
+            <span class="level-btn-title">🌿 Pulau Kuantum 3D (Asas)</span>
+            <span class="level-btn-meta" id="meta-level-0">0/10 PIN — Jarak & Pythagoras asas</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" class="level-btn" id="tab-level-1" onclick="selectLevel(1)">
+            <div class="level-btn-header">
+              <span class="level-btn-code">Sektor 02 // Aras Sederhana</span>
+              <span class="level-done-tag hidden" id="badge-done-1">✓ LENGKAP</span>
+            </div>
+            <span class="level-btn-title">🌸 Lembah Vektor 3D (Sederhana)</span>
+            <span class="level-btn-meta" id="meta-level-1">0/10 PIN — Nilai perpuluhan & laluan</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" class="level-btn" id="tab-level-2" onclick="selectLevel(2)">
+            <div class="level-btn-header">
+              <span class="level-btn-code">Sektor 03 // Aras Tinggi</span>
+              <span class="level-done-tag hidden" id="badge-done-2">✓ LENGKAP</span>
+            </div>
+            <span class="level-btn-title">🔮 Menara Matriks 3D (Tinggi)</span>
+            <span class="level-btn-meta" id="meta-level-2">0/10 PIN — 4 sukuan & koordinat</span>
+          </button>
+        </div>
+
+        <div class="pin-strip-row">
+          <span class="hud-label" id="sector-label">NOD KUNCI PULAU KUANTUM (1–10):</span>
+          <div class="pin-nodes" id="pin-nodes-container"></div>
+        </div>
+
+        <!-- Bar Auto Simpan & Muat Turun PDF -->
+        <div class="pdf-export-bar">
+          <div>
+            <strong style="color: var(--pastel-mint-dark); font-size: 0.92rem;" id="pdf-bar-title">
+              📑 LAPORAN KEPUTUSAN MURID (AUTO-SIMPAN KE PDF)
+            </strong>
+            <p class="hud-caption" style="margin: 2px 0 0 0;">
+              Kemajuan anda disimpan secara automatik. Klik butang di sebelah kanan untuk menjana & menyimpan fail PDF penuh bagi dihantar kepada guru.
+            </p>
+          </div>
+          <button type="button" class="btn-pastel is-mint" onclick="openPdfPreviewAndSave(false)">
+            📥 Simpan Keputusan dalam PDF
+          </button>
+        </div>
+      </section>
+
+      <!-- Ruang Kerja Interaktif Utama -->
+      <section class="workspace-grid" aria-label="Ruang Kerja 3D Interaktif">
+        <!-- Kiri: Pentas Satah Cartes 3D Kartun -->
+        <div class="pastel-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">🎨 Dunia Kartun Satah Cartes 3D</h2>
+            <span class="badge-tag is-lavender" id="grid-range-badge">SUKUAN I (0 HINGGA 14)</span>
+          </div>
+
+          <div class="diorama-frame">
+            <div class="camera-toolbar">
+              <div class="camera-btns">
+                <button type="button" class="btn-pastel is-lavender is-sm" id="btn-cam-3d" onclick="setCameraMode('3d')">
+                  🧊 Sudut 3D
+                </button>
+                <button type="button" class="btn-pastel is-sm" id="btn-cam-top" onclick="setCameraMode('top')">
+                  📐 Pandangan Atas (2D)
+                </button>
+                <button type="button" class="btn-pastel is-sm" onclick="resetCameraView()">
+                  🎯 Reset Kamera
+                </button>
+              </div>
+              <span class="scanner-coords" id="scanner-coords">(x, y) = —</span>
+            </div>
+
+            <div class="canvas-3d-wrapper" id="canvas-3d-wrapper">
+              <div class="comic-speech-bubble" id="comic-speech-bubble">
+                <span class="comic-avatar-face" id="comic-face">🤖</span>
+                <span class="comic-speech-text" id="comic-text">Hai! Kira jarak pada grid 3D untuk bantu Kiko sampai ke Bintang Kristal!</span>
+              </div>
+
+              <canvas id="three-canvas"></canvas>
+              <div id="labels-3d-overlay"></div>
+              <div class="camera-hint-pill">
+                🖱️ Seret untuk pusing 3D • Skrol untuk zum • Sentuh petak untuk imbas (x, y)
+              </div>
+            </div>
+
+            <div class="grid-legend">
+              <span class="legend-item"><span class="legend-dot is-mint"></span> Robo-Kiko (Mula)</span>
+              <span class="legend-item"><span class="legend-dot is-pink"></span> Bintang Kristal (Sasaran)</span>
+              <span class="legend-item"><span class="legend-dot is-hazard"></span> Raksasa Bongkah / Laser</span>
+              <span class="legend-item"><span class="legend-dot is-yellow"></span> Unjuran Petunjuk</span>
+            </div>
+          </div>
+
+          <div class="formula-toggle-wrap">
+            <button type="button" class="btn-pastel is-lavender" id="btn-toggle-formula" onclick="toggleFormulaDrawer()">
+              📘 Buka / Tutup Kad Rumus Rujukan
+            </button>
+            <div class="formula-box hidden" id="formula-drawer">
+              <span class="hud-label" style="color: #1b5e8a;">Rumus Jarak & Teorem Pythagoras (Bab 7.1)</span>
+              <div class="formula-math">1. Selari paksi-x (y sama): Jarak = |x₂ − x₁|</div>
+              <div class="formula-math">2. Selari paksi-y (x sama): Jarak = |y₂ − y₁|</div>
+              <div class="formula-math">3. Jarak condong: d = √[(x₂ − x₁)² + (y₂ − y₁)²]</div>
+              <div class="formula-math">4. Teorem Pythagoras: c = √(a² + b²)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanan: Misi Soalan & Pad Kekunci Digital -->
+        <div class="pastel-panel">
+          <div class="panel-header">
+            <span class="badge-tag is-pink" id="question-code-badge">KUANTUM // PIN 01</span>
+            <span class="badge-tag is-yellow" id="question-status-badge">🔒 TERKUNCI</span>
+          </div>
+
+          <h2 class="panel-title" id="question-title">Isyarat Mengufuk Stesen Kawalan</h2>
+          <p class="question-scenario" id="question-text"></p>
+
+          <div class="coords-pill-row" id="coords-chips"></div>
+
+          <div>
+            <button type="button" class="btn-pastel is-yellow" id="btn-hint" onclick="toggleHint()">
+              💡 <span id="btn-hint-label">Tunjuk Petunjuk (Hint)</span>
+            </button>
+          </div>
+
+          <div class="hint-box hidden" id="hint-panel">
+            <p class="hint-title">💡 Panduan Pengiraan & Unjuran 3D</p>
+            <p class="hint-text" id="hint-text"></p>
+          </div>
+
+          <form class="pin-form" id="pin-form" onsubmit="submitPinForm(event)">
+            <div class="input-group">
+              <label class="input-label" for="pin-input">
+                MASUKKAN KOD PIN / NILAI JAWAPAN
+              </label>
+              <div class="pin-input-row">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="pin-input"
+                  class="pin-input"
+                  autocomplete="off"
+                  placeholder="Taip atau tekan pad..."
+                >
+                <button type="submit" class="btn-pastel is-mint" id="btn-verify-pin">
+                  Semak
+                </button>
+              </div>
+              <span class="hud-caption" id="input-format-note">
+                Gunakan pad kekunci digital di bawah atau papan kekunci anda.
+              </span>
+            </div>
+
+            <div class="keypad-grid" aria-label="Pad PIN Digital">
+              <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
+              <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
+              <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+              <button type="button" class="key-btn is-action" onclick="backspacePin()">Padam</button>
+
+              <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+              <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
+              <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+              <button type="button" class="key-btn is-action" onclick="clearPinInput()">Kosong</button>
+
+              <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+              <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+              <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+              <button type="button" class="key-btn" onclick="pressKey('-')">−</button>
+
+              <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
+              <button type="button" class="key-btn" onclick="pressKey('.')">.</button>
+              <button type="button" class="key-btn is-submit" onclick="verifyCurrentPin()">🔓 Buka Kunci PIN</button>
+            </div>
+          </form>
+
+          <div class="feedback-banner hidden" id="feedback-banner" role="status" aria-live="polite">
+            <p class="feedback-heading" id="feedback-heading"></p>
+            <p class="hint-text" id="feedback-message"></p>
+          </div>
+
+          <div class="solution-card hidden" id="solution-card">
+            <p class="solution-title">✨ Langkah Penyelesaian Lengkap</p>
+            <ol class="solution-steps" id="solution-steps"></ol>
+          </div>
+
+          <div class="nav-actions-row">
+            <button type="button" class="btn-pastel" id="btn-prev-q" onclick="navigateQuestion(-1)">
+              ← PIN Sebelumnya
+            </button>
+            <button type="button" class="btn-pastel is-lavender" id="btn-next-q" onclick="navigateQuestion(1)">
+              PIN Seterusnya →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="mission-footer">
+      <span>Kurikulum: DSKP KSSM Matematik Tingkatan 2 (Bab 7: Koordinat, SP 7.1.1–7.1.4).</span>
+      <span>Nota Flashcard 3D + Enjin Kartun 3D WebGL Interaktif • Kemajuan disimpan automatik.</span>
+    </footer>
+  </main>
+
+  <!-- Modal 1: Pendaftaran Profil Murid -->
+  <div class="modal-backdrop hidden" id="student-modal" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+    <div class="modal-card">
+      <p class="kicker-pill" style="width: fit-content;">🤖 KAD PENDAFTARAN PENJELAJAH KARTUN 3D</p>
+      <h2 class="panel-title" id="student-modal-title">Masukkan Maklumat Anda</h2>
+      <p class="mission-subtitle">
+        Maklumat ini akan dipaparkan pada sijil & <strong>Laporan Keputusan PDF</strong> untuk dihantar kepada guru anda.
+      </p>
+      <form class="pin-form" id="student-register-form" onsubmit="saveStudentProfile(event)">
+        <div class="input-group">
+          <label class="input-label" for="input-student-name">Nama Penuh Murid</label>
+          <input type="text" id="input-student-name" class="text-input" placeholder="Contoh: Nurul Aina binti Zulkifli" autocomplete="off" required>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="input-student-class">Kelas</label>
+          <input type="text" id="input-student-class" class="text-input" placeholder="Contoh: 2 Bestari" autocomplete="off" required>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="input-teacher-name">Nama Guru Matematik</label>
+          <input type="text" id="input-teacher-name" class="text-input" placeholder="Contoh: Cikgu Amirul" autocomplete="off" required>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="input-start-level">Pilih Aras Permulaan</label>
+          <select id="input-start-level" class="text-input">
+            <option value="0">🌿 Aras Asas — Pulau Kuantum 3D (10 Soalan)</option>
+            <option value="1">🌸 Aras Sederhana — Lembah Vektor 3D (10 Soalan)</option>
+            <option value="2">🔮 Aras Tinggi — Menara Matriks 3D (10 Soalan)</option>
+          </select>
+        </div>
+        <div class="header-actions" style="justify-content: flex-end; margin-top: 0.25rem;">
+          <button type="button" class="btn-pastel hidden" id="btn-cancel-profile" onclick="closeStudentModal()">Batal</button>
+          <button type="submit" class="btn-pastel is-mint">🚀 Mula Misi Kartun 3D</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Paparan Selesai & Muat Turun Laporan PDF -->
+  <div class="modal-backdrop hidden" id="pdf-ready-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="modal-card">
+      <p class="kicker-pill" style="width: fit-content; background: var(--pastel-mint-bg); color: var(--pastel-mint-dark);">
+        🎉 REKOD KEPUTUSAN SEDIA UNTUK PDF
+      </p>
+      <h2 class="panel-title" id="pdf-modal-title">Laporan Keputusan Penuh Anda</h2>
+      <p class="mission-subtitle" id="pdf-modal-summary">
+        Klik butang <strong>"Simpan Sebagai PDF Sekarang"</strong> di bawah. Pada tetingkap yang muncul, pilih <strong>Save as PDF / Simpan sebagai PDF</strong> untuk menyimpan fail dan hantar kepada guru anda!
+      </p>
+      <div class="report-stats" id="pdf-modal-stats"></div>
+      <div class="header-actions" style="justify-content: flex-end; margin-top: 0.5rem;">
+        <button type="button" class="btn-pastel" onclick="closePdfModal()">Tutup</button>
+        <button type="button" class="btn-pastel is-yellow hidden" id="btn-modal-next-level" onclick="proceedToNextLevel()">
+          Aras Seterusnya →
+        </button>
+        <button type="button" class="btn-pastel is-mint" onclick="triggerBrowserPdfSave()">
+          🖨️ Simpan Sebagai PDF Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Halaman Tersembunyi Yang Diformat Khas Untuk Eksport PDF Penuh -->
+  <section id="pdf-print-sheet" aria-hidden="true"></section>
+
+  <script>
+    // =========================================================================
+    // 1. SISTEM BUNYI SINTESIS KARTUN (WEB AUDIO API)
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      ensureCtx: function () {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(function () {});
+        }
+        return this.ctx;
+      },
+      playTone: function (freq, type, duration, delay, gainPeak) {
+        if (this.muted) return;
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const startTime = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(gainPeak || 0.14, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      },
+      click: function () { this.playTone(840, "sine", 0.045, 0, 0.07); },
+      flip: function () {
+        this.playTone(480, "sine", 0.09, 0, 0.11);
+        this.playTone(720, "triangle", 0.12, 0.05, 0.11);
+      },
+      hint: function () {
+        this.playTone(587.33, "triangle", 0.12, 0, 0.10);
+        this.playTone(880.00, "triangle", 0.16, 0.08, 0.10);
+      },
+      success: function () {
+        this.playTone(523.25, "triangle", 0.11, 0.00, 0.16);
+        this.playTone(659.25, "triangle", 0.11, 0.07, 0.16);
+        this.playTone(783.99, "triangle", 0.12, 0.14, 0.16);
+        this.playTone(1046.50, "sine", 0.28, 0.21, 0.20);
+        this.playTone(1318.51, "sine", 0.32, 0.30, 0.16);
+      },
+      error: function () {
+        this.playTone(260, "sawtooth", 0.12, 0.00, 0.08);
+        this.playTone(195, "sawtooth", 0.18, 0.10, 0.08);
+      },
+      levelComplete: function () {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 880.0, 1046.5, 1318.51];
+        notes.forEach((f, idx) => {
+          this.playTone(f, "triangle", idx === notes.length - 1 ? 0.42 : 0.11, idx * 0.08, 0.18);
+        });
+      }
+    };
+
+    function toggleSoundMute() {
+      SoundFX.muted = !SoundFX.muted;
+      const btn = document.getElementById("btn-toggle-sound");
+      if (btn) btn.textContent = SoundFX.muted ? "🔇 Bunyi: SENYAP" : "🔊 Bunyi: AKTIF";
+      if (!SoundFX.muted) SoundFX.click();
+    }
+
+    // =========================================================================
+    // 2. DATA NOTA FLASHCARD KARTUN 3D (RECAP SP 7.1.1 - 7.1.3) + UBAH SUAI
+    // =========================================================================
+    const FC_STORAGE_KEY = "pastel_grid_flashcards_v1";
+
+    const DEFAULT_FLASHCARDS = [
+      {
+        sp: "SP 7.1.1",
+        tabTitle: "Maksud Jarak & Satah Cartes",
+        title: "Maksud Jarak Antara Dua Titik",
+        frontDesc: "Jarak ialah ukuran panjang lintasan lurus terpendek antara dua titik pada satah Cartes (x, y) yang diukur dalam unit.",
+        formula: "Koordinat = (x, y) • Asalan O(0, 0)",
+        backExample: "Contoh: Robo-Kiko di A(1, 2) bermaksud bergerak 1 unit ke kanan (paksi-x) dan 2 unit ke atas (paksi-y) dari titik asalan O(0, 0).",
+        backTip: "Sentiasa baca nilai paksi-x (mengufuk) dahulu sebelum nilai paksi-y (mencancang)!",
+        visualCaption: "Model 3D menunjukkan kedudukan titik A(1, 2) dan B(5, 4) di atas Pulau Satah Cartes 3D."
+      },
+      {
+        sp: "SP 7.1.2",
+        tabTitle: "Jarak Selari Paksi-x & Paksi-y",
+        title: "Jarak Mengufuk & Mencancang",
+        frontDesc: "Apabila dua titik berada pada garis mengufuk (y sama) atau mencancang (x sama), jarak dikira terus dengan mencari beza koordinat.",
+        formula: "Mengufuk: |x₂ − x₁|  |  Mencancang: |y₂ − y₁|",
+        backExample: "Contoh: Dari A(1, 3) ke B(6, 3), koordinat-y adalah sama (y = 3). Maka jarak mengufuk AB = |6 − 1| = 5 unit.",
+        backTip: "Jarak sentiasa bernilai positif! Jika koordinat negatif terlibat (cth: −2 ke 4), jarak = |4 − (−2)| = 6 unit.",
+        visualCaption: "Laluan hijau terang 3D menunjukkan pergerakan selari paksi-x dari A(1, 3) ke B(6, 3) sejauh 5 unit."
+      },
+      {
+        sp: "SP 7.1.3",
+        tabTitle: "Jarak Condong & Teorem Pythagoras",
+        title: "Terbitkan Rumus Jarak (Pythagoras)",
+        frontDesc: "Untuk mencari jarak condong antara dua titik, bina satu segitiga bersudut tegak dan gunakan Teorem Pythagoras!",
+        formula: "Jarak = √[(x₂ − x₁)² + (y₂ − y₁)²]",
+        backExample: "Contoh: Dari A(1, 1) ke B(4, 5), tapak a = 4 − 1 = 3 unit dan tinggi b = 5 − 1 = 4 unit. Maka jarak AB = √(3² + 4²) = √25 = 5 unit.",
+        backTip: "Ingat pasangan nombor Pythagoras popular: (3, 4, 5), (5, 12, 13), dan (6, 8, 10) untuk kira lebih pantas!",
+        visualCaption: "Segitiga kuning 3D menunjukkan bagaimana jarak mengufuk (3) dan mencancang (4) membentuk hipotenus condong (5)."
+      }
+    ];
+
+    const fcState = {
+      currentIndex: 0,
+      isFlipped: false,
+      mascot: "🤖",
+      theme: "lavender",
+      cards: JSON.parse(JSON.stringify(DEFAULT_FLASHCARDS))
+    };
+
+    function loadFlashcardCustomizations() {
+      try {
+        const raw = localStorage.getItem(FC_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.cards) && saved.cards.length === 3) {
+          fcState.mascot = saved.mascot || "🤖";
+          fcState.theme = saved.theme || "lavender";
+          fcState.cards = saved.cards;
+        }
+      } catch (e) {}
+    }
+
+    function saveFlashcardCustomizations() {
+      try {
+        localStorage.setItem(FC_STORAGE_KEY, JSON.stringify({
+          mascot: fcState.mascot,
+          theme: fcState.theme,
+          cards: fcState.cards
+        }));
+      } catch (e) {}
+    }
+
+    function applyThemeColorsToCards() {
+      const frontEl = document.getElementById("fc-face-front");
+      const backEl = document.getElementById("fc-face-back");
+      const avatarEl = document.getElementById("game-student-avatar");
+      if (avatarEl) avatarEl.textContent = fcState.mascot;
+
+      if (!frontEl || !backEl) return;
+      if (fcState.theme === "mint") {
+        frontEl.style.background = "linear-gradient(165deg, #ffffff 0%, #e5fbf5 65%, #fff9e6 100%)";
+        backEl.style.background = "linear-gradient(165deg, #ffffff 0%, #fff9e6 65%, #e5fbf5 100%)";
+      } else if (fcState.theme === "sky") {
+        frontEl.style.background = "linear-gradient(165deg, #ffffff 0%, #ebf7ff 65%, #fff0f6 100%)";
+        backEl.style.background = "linear-gradient(165deg, #ffffff 0%, #fff0f6 65%, #ebf7ff 100%)";
+      } else {
+        frontEl.style.background = "linear-gradient(165deg, #ffffff 0%, #f4f1ff 60%, #fff4f8 100%)";
+        backEl.style.background = "linear-gradient(165deg, #ffffff 0%, #e7fbf5 65%, #fffbe6 100%)";
+      }
+    }
+
+    function renderFlashcardUI() {
+      const idx = fcState.currentIndex;
+      const card = fcState.cards[idx];
+
+      applyThemeColorsToCards();
+
+      fcState.cards.forEach((c, i) => {
+        const tabBtn = document.getElementById(`fc-tab-${i}`);
+        const tabTitle = document.getElementById(`fc-tab-title-${i}`);
+        if (tabBtn) tabBtn.classList.toggle("is-active", i === idx);
+        if (tabTitle) tabTitle.textContent = c.tabTitle;
+      });
+
+      const cardEl = document.getElementById("fc-3d-card");
+      if (cardEl) cardEl.classList.toggle("is-flipped", fcState.isFlipped);
+
+      document.getElementById("fc-sp-badge").textContent = `${card.sp} // RECAP ${idx + 1}/3`;
+      document.getElementById("fc-sp-badge-back").textContent = `${card.sp} // CONTOH PANTAS`;
+      document.getElementById("fc-mascot-front").textContent = fcState.mascot;
+      document.getElementById("fc-mascot-back").textContent = fcState.mascot;
+      document.getElementById("fc-front-title").textContent = card.title;
+      document.getElementById("fc-front-desc").textContent = card.frontDesc;
+      document.getElementById("fc-front-formula").textContent = card.formula;
+      document.getElementById("fc-back-example").textContent = card.backExample;
+      document.getElementById("fc-back-tip").textContent = card.backTip;
+      document.getElementById("fc-visual-caption").textContent = card.visualCaption;
+      document.getElementById("fc-progress-text").textContent = `KAD IMBAS ${idx + 1} DARIPADA 3 (RECAP 7.1.1 – 7.1.3)`;
+
+      document.getElementById("btn-fc-prev").disabled = (idx === 0);
+      document.getElementById("btn-fc-next").disabled = (idx === 2);
+
+      // Kemas kini nilai dalam borang ubah suai jika terbuka
+      const mascotSel = document.getElementById("edit-fc-mascot");
+      const themeSel = document.getElementById("edit-fc-theme");
+      const titleInp = document.getElementById("edit-fc-title");
+      const formInp = document.getElementById("edit-fc-formula");
+      const frontInp = document.getElementById("edit-fc-front");
+      const exInp = document.getElementById("edit-fc-example");
+      if (mascotSel) mascotSel.value = fcState.mascot;
+      if (themeSel) themeSel.value = fcState.theme;
+      if (titleInp) titleInp.value = card.title;
+      if (formInp) formInp.value = card.formula;
+      if (frontInp) frontInp.value = card.frontDesc;
+      if (exInp) exInp.value = card.backExample;
+
+      Flashcard3D.buildDemoScene(idx);
+    }
+
+    function selectFlashcard(idx) {
+      SoundFX.click();
+      fcState.currentIndex = idx;
+      fcState.isFlipped = false;
+      renderFlashcardUI();
+    }
+
+    function navigateFlashcard(delta) {
+      const next = fcState.currentIndex + delta;
+      if (next >= 0 && next <= 2) {
+        selectFlashcard(next);
+      }
+    }
+
+    function flipFlashcard() {
+      SoundFX.flip();
+      fcState.isFlipped = !fcState.isFlipped;
+      const cardEl = document.getElementById("fc-3d-card");
+      if (cardEl) cardEl.classList.toggle("is-flipped", fcState.isFlipped);
+    }
+
+    function toggleCustomizerPanel() {
+      SoundFX.click();
+      const drawer = document.getElementById("customizer-drawer");
+      if (drawer) drawer.classList.toggle("hidden");
+    }
+
+    function applyFlashcardEdit() {
+      const idx = fcState.currentIndex;
+      const card = fcState.cards[idx];
+      fcState.mascot = document.getElementById("edit-fc-mascot").value;
+      fcState.theme = document.getElementById("edit-fc-theme").value;
+      card.title = document.getElementById("edit-fc-title").value || DEFAULT_FLASHCARDS[idx].title;
+      card.formula = document.getElementById("edit-fc-formula").value || DEFAULT_FLASHCARDS[idx].formula;
+      card.frontDesc = document.getElementById("edit-fc-front").value || DEFAULT_FLASHCARDS[idx].frontDesc;
+      card.backExample = document.getElementById("edit-fc-example").value || DEFAULT_FLASHCARDS[idx].backExample;
+      saveFlashcardCustomizations();
+      renderFlashcardUI();
+    }
+
+    function resetFlashcardsDefault() {
+      SoundFX.click();
+      fcState.mascot = "🤖";
+      fcState.theme = "lavender";
+      fcState.cards = JSON.parse(JSON.stringify(DEFAULT_FLASHCARDS));
+      saveFlashcardCustomizations();
+      renderFlashcardUI();
+    }
+
+    // =========================================================================
+    // 3. ENJIN MINI 3D UNTUK NOTA FLASHCARD (THREE.JS)
+    // =========================================================================
+    const Flashcard3D = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      group: null,
+      labels: [],
+      starObj: null,
+      robotObj: null,
+      camTheta: 0.58,
+      camPhi: 0.86,
+      targetTheta: 0.58,
+      targetPhi: 0.86,
+      isDragging: false,
+      prevPtr: { x: 0, y: 0 },
+      clock: null,
+
+      init: function () {
+        const canvas = document.getElementById("fc-three-canvas");
+        const box = document.getElementById("fc-3d-canvas-box");
+        if (!canvas || !box || typeof THREE === "undefined") return;
+
+        this.scene = new THREE.Scene();
+        this.clock = new THREE.Clock();
+        const w = box.clientWidth || 440;
+        const h = box.clientHeight || 290;
+        this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+
+        this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        this.renderer.setSize(w, h);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const hemi = new THREE.HemisphereLight(0xffffff, 0xd8f3dc, 1.0);
+        hemi.position.set(0, 18, 0);
+        this.scene.add(hemi);
+
+        const dir = new THREE.DirectionalLight(0xfffdf5, 0.8);
+        dir.position.set(10, 18, 12);
+        this.scene.add(dir);
+
+        this.group = new THREE.Group();
+        this.scene.add(this.group);
+
+        const self = this;
+        canvas.addEventListener("pointerdown", function (e) {
+          self.isDragging = true;
+          self.prevPtr = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener("pointermove", function (e) {
+          if (!self.isDragging) return;
+          const dx = e.clientX - self.prevPtr.x;
+          const dy = e.clientY - self.prevPtr.y;
+          self.targetTheta -= dx * 0.01;
+          self.targetPhi = Math.max(0.18, Math.min(1.38, self.targetPhi - dy * 0.01));
+          self.prevPtr = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener("pointerup", function () { self.isDragging = false; });
+
+        window.addEventListener("resize", function () {
+          if (!self.renderer || !box) return;
+          const nw = box.clientWidth;
+          const nh = box.clientHeight;
+          if (!nw || !nh) return;
+          self.camera.aspect = nw / nh;
+          self.camera.updateProjectionMatrix();
+          self.renderer.setSize(nw, nh);
+        });
+
+        this.buildDemoScene(0);
+        this.animate();
+      },
+
+      toPos: function (gx, gy) {
+        return new THREE.Vector3(gx - 3.5, 0, -(gy - 3.5));
+      },
+
+      addBeam: function (p1, p2, color, rad) {
+        const s = new THREE.Vector3(p1.x, 0.14, p1.z);
+        const e = new THREE.Vector3(p2.x, 0.14, p2.z);
+        const d = new THREE.Vector3().subVectors(e, s);
+        const len = d.length();
+        if (len < 0.01) return;
+        const mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(rad || 0.07, rad || 0.07, len, 12),
+          new THREE.MeshToonMaterial({ color: color })
+        );
+        mesh.position.copy(s).add(e).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+        this.group.add(mesh);
+      },
+
+      buildDemoScene: function (cardIdx) {
+        if (!this.scene || !this.group) return;
+        while (this.group.children.length > 0) this.group.remove(this.group.children[0]);
+        this.labels = [];
+
+        // Pulau mini 0..7
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(8, 0.45, 8),
+          new THREE.MeshToonMaterial({ color: 0xffffff })
+        );
+        board.position.y = -0.23;
+        const edges = new THREE.EdgesGeometry(board.geometry);
+        board.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x2b2d42 })));
+        this.group.add(board);
+
+        const rimColor = fcState.theme === "mint" ? 0x6ee7b7 : (fcState.theme === "sky" ? 0x7dd3fc : 0xc4b5fd);
+        const rim = new THREE.Mesh(
+          new THREE.BoxGeometry(8.35, 0.35, 8.35),
+          new THREE.MeshToonMaterial({ color: rimColor })
+        );
+        rim.position.y = -0.44;
+        this.group.add(rim);
+
+        // Grid 0..7
+        const matGrid = new THREE.LineBasicMaterial({ color: 0xd8d2f0 });
+        const matAxis = new THREE.LineBasicMaterial({ color: 0x523dc2 });
+        for (let v = 0; v <= 7; v += 1) {
+          const p1 = this.toPos(v, 0);
+          const p2 = this.toPos(v, 7);
+          this.group.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p1.x, 0.01, p1.z), new THREE.Vector3(p2.x, 0.01, p2.z)]),
+            v === 0 ? matAxis : matGrid
+          ));
+          const p3 = this.toPos(0, v);
+          const p4 = this.toPos(7, v);
+          this.group.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p3.x, 0.01, p3.z), new THREE.Vector3(p4.x, 0.01, p4.z)]),
+            v === 0 ? matAxis : matGrid
+          ));
+        }
+
+        // Watak Robo-Kiko
+        this.robotObj = Stage3D.createCartoonRobot ? Stage3D.createCartoonRobot() : new THREE.Mesh(new THREE.SphereGeometry(0.4), new THREE.MeshToonMaterial({ color: 0x2ec4a6 }));
+        this.starObj = Stage3D.createCartoonStar ? Stage3D.createCartoonStar(0xff6b9d) : new THREE.Mesh(new THREE.OctahedronGeometry(0.4), new THREE.MeshToonMaterial({ color: 0xff6b9d }));
+
+        if (cardIdx === 0) {
+          // Kad 1: Titik A(1,2) dan B(5,4)
+          const pA = this.toPos(1, 2);
+          const pB = this.toPos(5, 4);
+          this.robotObj.position.copy(pA);
+          this.starObj.position.set(pB.x, 0.7, pB.z);
+          this.group.add(this.robotObj, this.starObj);
+          this.labels.push({ pos: new THREE.Vector3(pA.x, 1.45, pA.z), text: `${fcState.mascot} A(1, 2)`, cls: "is-start" });
+          this.labels.push({ pos: new THREE.Vector3(pB.x, 1.45, pB.z), text: "⭐ B(5, 4)", cls: "is-target" });
+        } else if (cardIdx === 1) {
+          // Kad 2: Mengufuk A(1,3) ke B(6,3) = 5 unit
+          const pA = this.toPos(1, 3);
+          const pB = this.toPos(6, 3);
+          this.robotObj.position.copy(pA);
+          this.starObj.position.set(pB.x, 0.7, pB.z);
+          this.group.add(this.robotObj, this.starObj);
+          this.addBeam(pA, pB, 0x2ec4a6, 0.1);
+          const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+          this.labels.push({ pos: new THREE.Vector3(pA.x, 1.45, pA.z), text: "A(1, 3)", cls: "is-start" });
+          this.labels.push({ pos: new THREE.Vector3(pB.x, 1.45, pB.z), text: "B(6, 3)", cls: "is-target" });
+          this.labels.push({ pos: new THREE.Vector3(mid.x, 0.75, mid.z), text: "Jarak = |6−1| = 5", cls: "is-helper" });
+        } else {
+          // Kad 3: Pythagoras A(1,1) ke B(4,5) melalui C(4,1)
+          const pA = this.toPos(1, 1);
+          const pB = this.toPos(4, 5);
+          const pC = this.toPos(4, 1);
+          this.robotObj.position.copy(pA);
+          this.starObj.position.set(pB.x, 0.7, pB.z);
+          this.group.add(this.robotObj, this.starObj);
+          this.addBeam(pA, pC, 0xffb703, 0.08);
+          this.addBeam(pC, pB, 0xffb703, 0.08);
+          this.addBeam(pA, pB, 0xff6b9d, 0.11);
+          this.labels.push({ pos: new THREE.Vector3(pA.x, 1.45, pA.z), text: "A(1, 1)", cls: "is-start" });
+          this.labels.push({ pos: new THREE.Vector3(pB.x, 1.45, pB.z), text: "B(4, 5)", cls: "is-target" });
+          this.labels.push({ pos: new THREE.Vector3(pC.x, 0.85, pC.z), text: "C(4, 1) • Tapak 3, Tinggi 4", cls: "is-helper" });
+        }
+      },
+
+      updateLabels: function () {
+        const overlay = document.getElementById("fc-labels-overlay");
+        const box = document.getElementById("fc-3d-canvas-box");
+        if (!overlay || !box || !this.camera) return;
+        const w = box.clientWidth;
+        const h = box.clientHeight;
+        overlay.innerHTML = "";
+        this.labels.forEach((item) => {
+          const proj = item.pos.clone().project(this.camera);
+          if (proj.z > 1) return;
+          const sx = (proj.x * 0.5 + 0.5) * w;
+          const sy = (-(proj.y * 0.5) + 0.5) * h;
+          const tag = document.createElement("div");
+          tag.className = `float-label-3d ${item.cls}`;
+          tag.style.left = `${sx}px`;
+          tag.style.top = `${sy}px`;
+          tag.textContent = item.text;
+          overlay.appendChild(tag);
+        });
+      },
+
+      animate: function () {
+        requestAnimationFrame(() => this.animate());
+        if (!this.renderer || !this.scene || !this.camera) return;
+        const dt = this.clock.getDelta();
+        const elapsed = this.clock.getElapsedTime();
+
+        this.camTheta += (this.targetTheta - this.camTheta) * 0.14;
+        this.camPhi += (this.targetPhi - this.camPhi) * 0.14;
+        const r = 12.2;
+        this.camera.position.x = r * Math.sin(this.camPhi) * Math.sin(this.camTheta);
+        this.camera.position.y = r * Math.cos(this.camPhi);
+        this.camera.position.z = r * Math.sin(this.camPhi) * Math.cos(this.camTheta);
+        this.camera.lookAt(0, 0.2, 0);
+
+        if (this.starObj) {
+          this.starObj.rotation.y += dt * 2.0;
+          this.starObj.position.y = 0.72 + Math.sin(elapsed * 3) * 0.1;
+        }
+        if (this.robotObj) {
+          this.robotObj.position.y = Math.abs(Math.sin(elapsed * 2.8)) * 0.08;
+        }
+
+        this.renderer.render(this.scene, this.camera);
+        this.updateLabels();
+      }
+    };
+
+    // =========================================================================
+    // 4. PERTUKARAN ANTARA MOD FLASHCARD (7.1.1-7.1.3) & MOD GAME (7.1.4)
+    // =========================================================================
+    let activeAppMode = "flashcard"; // "flashcard" atau "game"
+
+    function showFlashcardStage() {
+      SoundFX.click();
+      activeAppMode = "flashcard";
+      document.getElementById("flashcard-stage").classList.remove("hidden");
+      document.getElementById("game-stage-container").classList.add("hidden");
+      document.getElementById("btn-reset-mission").classList.add("hidden");
+      document.getElementById("btn-switch-mode").textContent = "🎮 Terus ke Game 3D (7.1.4)";
+      document.getElementById("header-dynamic-desc").innerHTML =
+        `<strong>Fasa 1 (Set Induksi & Recap 7.1.1–7.1.3):</strong> Terokai Nota Flashcard Kartun 3D berputar untuk mengimbas kembali asas koordinat & Teorem Pythagoras sebelum memulakan Misi Escape Room 3D (7.1.4)!`;
+      renderFlashcardUI();
+    }
+
+    function enterEscapeRoomGame() {
+      SoundFX.hint();
+      activeAppMode = "game";
+      document.getElementById("flashcard-stage").classList.add("hidden");
+      document.getElementById("game-stage-container").classList.remove("hidden");
+      document.getElementById("btn-reset-mission").classList.remove("hidden");
+      document.getElementById("btn-switch-mode").textContent = "🃏 Nota Flashcard 3D (7.1.1–7.1.3)";
+      document.getElementById("header-dynamic-desc").innerHTML =
+        `<strong>Fasa 2 (Aplikasi SP 7.1.4):</strong> Bantu <strong>Robo-Kiko</strong> merentasi pulau satah Cartes <strong>3D Kartun</strong>! Seret papan untuk memusing dunia 3D, elak raksasa bongkah & laser, dan simpan <strong>Laporan PDF Penuh</strong>.`;
+
+      // Paksa kira semula saiz kanvas 3D selepas dipaparkan
+      setTimeout(() => {
+        window.dispatchEvent(new Event("resize"));
+        refreshAll();
+      }, 40);
+
+      if (!appState.studentName) {
+        openStudentModal(false);
+      }
+    }
+
+    function toggleAppStage() {
+      if (activeAppMode === "flashcard") {
+        enterEscapeRoomGame();
+      } else {
+        showFlashcardStage();
+      }
+    }
+
+    // =========================================================================
+    // 5. BANK 30 SOALAN DENGAN OBJEK KARTUN 3D (SP 7.1.4)
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: `kuantum`,
+        name: `Pulau Kuantum`,
+        label: `Aras Asas`,
+        gridMin: 0,
+        gridMax: 14,
+        showQuadrants: false,
+        questions: [
+          {
+            id: `A1`,
+            title: `Isyarat Mengufuk Stesen Kawalan`,
+            scenario: `Robo-Kiko di stesen A(2, 4) menghantar isyarat terus ke Bintang B(9, 4) pada aras mengufuk yang sama. Kira jarak mengufuk AB (dalam unit).`,
+            coords: [`A(2, 4)`, `B(9, 4)`],
+            points: [{ label: `A`, x: 2, y: 4, role: `start`, icon: `🤖` }, { label: `B`, x: 9, y: 4, role: `target`, icon: `⭐` }],
+            obstacle: { type: `beam`, x1: 2, y1: 4, x2: 9, y2: 4, label: `JAMBATAN PELANGI` },
+            hintVisual: { type: `horizontal`, x1: 2, y1: 4, x2: 9, y2: 4 },
+            hintText: `Kedua-dua titik mempunyai koordinat-y yang sama (y = 4). Kira |x₂ − x₁| = |9 − 2|.`,
+            answer: 7,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Koordinat-y adalah sama (<code>y = 4</code>), maka garis AB selari dengan paksi-x.`,
+              `Jarak AB = <code>|9 − 2| = 7 unit</code>.`
+            ]
+          },
+          {
+            id: `A2`,
+            title: `Terowong Kecemasan Segitiga (Pythagoras Asas)`,
+            scenario: `Raksasa Bongkah menghalang jalan! Robo-Kiko di A(1, 2) perlu melompat terus secara condong ke B(4, 6). Gunakan Teorem Pythagoras untuk mencari jarak AB.`,
+            coords: [`A(1, 2)`, `B(4, 6)`],
+            points: [{ label: `A`, x: 1, y: 2, role: `start`, icon: `🤖` }, { label: `B`, x: 4, y: 6, role: `target`, icon: `⭐` }],
+            obstacle: { type: `hazard-zone`, x1: 3.1, y1: 1.5, x2: 4.9, y2: 3.3, label: `Raksasa Bongkah`, tunnel: { x1: 1, y1: 2, x2: 4, y2: 6 } },
+            hintVisual: { type: `triangle`, x1: 1, y1: 2, x2: 4, y2: 6, cx: 4, cy: 2 },
+            hintText: `Jarak mengufuk a = 4 − 1 = 3 unit, jarak mencancang b = 6 − 2 = 4 unit. Kira √(3² + 4²).`,
+            answer: 5,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Jarak mengufuk: <code>a = 4 − 1 = 3 unit</code>; jarak mencancang: <code>b = 6 − 2 = 4 unit</code>.`,
+              `Teorem Pythagoras: <code>AB = √(3² + 4²) = √(9 + 16) = √25 = 5 unit</code>.`
+            ]
+          },
+          {
+            id: `A3`,
+            title: `Sensor Pengesan Aras Mencancang`,
+            scenario: `Pancaran laser tegak menghubungkan nod bawah P(6, 2) ke Bintang atas Q(6, 11). Tentukan jarak PQ.`,
+            coords: [`P(6, 2)`, `Q(6, 11)`],
+            points: [{ label: `P`, x: 6, y: 2, role: `start`, icon: `🤖` }, { label: `Q`, x: 6, y: 11, role: `target`, icon: `⭐` }],
+            obstacle: { type: `laser`, x1: 6, y1: 2, x2: 6, y2: 11, label: `PANCARAN LASER` },
+            hintVisual: { type: `vertical`, x1: 6, y1: 2, x2: 6, y2: 11 },
+            hintText: `Koordinat-x adalah sama (x = 6). Kira jarak mencancang |y₂ − y₁| = |11 − 2|.`,
+            answer: 9,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Koordinat-x adalah sama (<code>x = 6</code>), maka garis PQ selari dengan paksi-y.`,
+              `Jarak PQ = <code>|11 − 2| = 9 unit</code>.`
+            ]
+          },
+          {
+            id: `A4`,
+            title: `Kabel Kuasa dari Titik Asalan`,
+            scenario: `Kabel kuasa ditarik terus dari titik asalan O(0, 0) ke Bintang tenaga N(6, 8). Kira panjang kabel ON.`,
+            coords: [`O(0, 0)`, `N(6, 8)`],
+            points: [{ label: `O`, x: 0, y: 0, role: `start`, icon: `🤖` }, { label: `N`, x: 6, y: 8, role: `target`, icon: `⭐` }],
+            obstacle: { type: `tunnel`, x1: 0, y1: 0, x2: 6, y2: 8, label: `KABEL UTAMA` },
+            hintVisual: { type: `triangle`, x1: 0, y1: 0, x2: 6, y2: 8, cx: 6, cy: 0 },
+            hintText: `Dari asalan (0, 0), tapak a = 6 unit dan tinggi b = 8 unit. Kira √(6² + 8²).`,
+            answer: 10,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Jarak mengufuk = <code>6 unit</code>, jarak mencancang = <code>8 unit</code>.`,
+              `<code>ON = √(6² + 8²) = √(36 + 64) = √100 = 10 unit</code>.`
+            ]
+          },
+          {
+            id: `A5`,
+            title: `Lintasan Roket Peninjau (Pythagoras Asas)`,
+            scenario: `Robo-Kiko terbang dari J(2, 1) menuju terus ke Bintang K(7, 13). Berapakah jarak penerbangan lurus JK?`,
+            coords: [`J(2, 1)`, `K(7, 13)`],
+            points: [{ label: `J`, x: 2, y: 1, role: `start`, icon: `🤖` }, { label: `K`, x: 7, y: 13, role: `target`, icon: `⭐` }],
+            obstacle: { type: `flight-path`, x1: 2, y1: 1, x2: 7, y2: 13, label: `LALUAN ROKET` },
+            hintVisual: { type: `triangle`, x1: 2, y1: 1, x2: 7, y2: 13, cx: 7, cy: 1 },
+            hintText: `Cari beza x (7 − 2 = 5) dan beza y (13 − 1 = 12). Kira √(5² + 12²).`,
+            answer: 13,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Beza mengufuk: <code>7 − 2 = 5 unit</code>; beza mencancang: <code>13 − 1 = 12 unit</code>.`,
+              `<code>JK = √(5² + 12²) = √(25 + 144) = √169 = 13 unit</code>.`
+            ]
+          },
+          {
+            id: `A6`,
+            title: `Laluan Dua Peringkat L-Grid`,
+            scenario: `Raksasa Perisai menghalang laluan terus! Robo-Kiko bergerak mengufuk dari M(1, 3) ke sudut C(8, 3), kemudian naik mencancang ke T(8, 10). Hitung jumlah jarak perjalanan.`,
+            coords: [`M(1, 3)`, `C(8, 3)`, `T(8, 10)`],
+            points: [{ label: `M`, x: 1, y: 3, role: `start`, icon: `🤖` }, { label: `C`, x: 8, y: 3, role: `helper`, icon: `🚩` }, { label: `T`, x: 8, y: 10, role: `target`, icon: `⭐` }],
+            obstacle: { type: `hazard-zone`, x1: 2.2, y1: 5.0, x2: 6.2, y2: 9.2, label: `Raksasa Perisai`, lPath: [{ x: 1, y: 3 }, { x: 8, y: 3 }, { x: 8, y: 10 }] },
+            hintVisual: { type: `triangle`, x1: 1, y1: 3, x2: 8, y2: 10, cx: 8, cy: 3 },
+            hintText: `Jumlahkan jarak mengufuk MC (8 − 1) dan jarak mencancang CT (10 − 3).`,
+            answer: 14,
+            tolerance: 0.01,
+            inputNote: `Masukkan jumlah jarak dalam unit (integer).`,
+            solutionSteps: [
+              `Jarak mengufuk MC = <code>8 − 1 = 7 unit</code>.`,
+              `Jarak mencancang CT = <code>10 − 3 = 7 unit</code>.`,
+              `Jumlah jarak = <code>7 + 7 = 14 unit</code>.`
+            ]
+          },
+          {
+            id: `A7`,
+            title: `Pancaran Laser Menurun (Pythagoras Asas)`,
+            scenario: `Laser dipancarkan dari atas D(3, 10) ke pengesan bawah E(11, 4). Kira jarak condong DE.`,
+            coords: [`D(3, 10)`, `E(11, 4)`],
+            points: [{ label: `D`, x: 3, y: 10, role: `start`, icon: `🤖` }, { label: `E`, x: 11, y: 4, role: `target`, icon: `⭐` }],
+            obstacle: { type: `laser`, x1: 3, y1: 10, x2: 11, y2: 4, label: `PANCARAN LASER` },
+            hintVisual: { type: `triangle`, x1: 3, y1: 10, x2: 11, y2: 4, cx: 11, cy: 10 },
+            hintText: `Jarak mengufuk = 11 − 3 = 8 unit, jarak mencancang = 10 − 4 = 6 unit. Kira √(8² + 6²).`,
+            answer: 10,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Jarak mengufuk = <code>11 − 3 = 8 unit</code>; jarak mencancang = <code>|4 − 10| = 6 unit</code>.`,
+              `<code>DE = √(8² + 6²) = √(64 + 36) = √100 = 10 unit</code>.`
+            ]
+          },
+          {
+            id: `A8`,
+            title: `Menjejak Koordinat-x Pada Garis Mengufuk`,
+            scenario: `Titik R(3, 7) dan Kiub Misteri S(x, 7) berada pada aras mengufuk yang sama dengan jarak RS = 8 unit (x > 3). Cari nilai koordinat-x bagi S.`,
+            coords: [`R(3, 7)`, `S(x, 7)`, `Jarak RS = 8`],
+            points: [{ label: `R`, x: 3, y: 7, role: `start`, icon: `🤖` }],
+            solvedPoints: [{ label: `S`, x: 11, y: 7, role: `target`, icon: `⭐` }],
+            obstacle: { type: `mystery-zone`, x1: 4, y1: 7, x2: 13, y2: 7, label: `KIUB S(x, 7)` },
+            hintVisual: { type: `horizontal`, x1: 3, y1: 7, x2: 11, y2: 7 },
+            hintText: `Oleh sebab y sama (y = 7) dan x > 3, tambahkan 8 unit ke kanan dari x = 3: x = 3 + 8.`,
+            answer: 11,
+            tolerance: 0.01,
+            inputNote: `Masukkan nilai koordinat-x (integer).`,
+            solutionSteps: [
+              `Garis RS mengufuk pada <code>y = 7</code>.`,
+              `<code>x − 3 = 8</code> → <code>x = 3 + 8 = 11</code>.`
+            ]
+          },
+          {
+            id: `A9`,
+            title: `Jambatan Tenaga Segitiga Kecil`,
+            scenario: `Jambatan tenaga menghubungkan P(5, 3) ke Q(8, 7). Hitung panjang jambatan PQ menggunakan Teorem Pythagoras.`,
+            coords: [`P(5, 3)`, `Q(8, 7)`],
+            points: [{ label: `P`, x: 5, y: 3, role: `start`, icon: `🤖` }, { label: `Q`, x: 8, y: 7, role: `target`, icon: `⭐` }],
+            obstacle: { type: `tunnel`, x1: 5, y1: 3, x2: 8, y2: 7, label: `JAMBATAN TENAGA` },
+            hintVisual: { type: `triangle`, x1: 5, y1: 3, x2: 8, y2: 7, cx: 8, cy: 3 },
+            hintText: `Beza x = 8 − 5 = 3 dan beza y = 7 − 3 = 4. Kira √(3² + 4²).`,
+            answer: 5,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Beza x = <code>8 − 5 = 3 unit</code>; beza y = <code>7 − 3 = 4 unit</code>.`,
+              `<code>PQ = √(3² + 4²) = √25 = 5 unit</code>.`
+            ]
+          },
+          {
+            id: `A10`,
+            title: `Kunci Akhir Pulau Kuantum`,
+            scenario: `Isyarat akhir dipancarkan dari titik asalan O(0, 0) ke Bintang Utama W(9, 12). Tentukan jarak OW.`,
+            coords: [`O(0, 0)`, `W(9, 12)`],
+            points: [{ label: `O`, x: 0, y: 0, role: `start`, icon: `🤖` }, { label: `W`, x: 9, y: 12, role: `target`, icon: `⭐` }],
+            obstacle: { type: `beam`, x1: 0, y1: 0, x2: 9, y2: 12, label: `ISYARAT MENARA` },
+            hintVisual: { type: `triangle`, x1: 0, y1: 0, x2: 9, y2: 12, cx: 9, cy: 0 },
+            hintText: `Kira √(9² + 12²) = √(81 + 144) = √225.`,
+            answer: 15,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Jarak mengufuk = <code>9 unit</code>; jarak mencancang = <code>12 unit</code>.`,
+              `<code>OW = √(9² + 12²) = √(81 + 144) = √225 = 15 unit</code>.`
+            ]
+          }
+        ]
+      },
+      {
+        id: `vektor`,
+        name: `Lembah Vektor`,
+        label: `Aras Sederhana`,
+        gridMin: 0,
+        gridMax: 12,
+        showQuadrants: false,
+        questions: [
+          {
+            id: `S1`,
+            title: `Lintasan Laser Cermin Vektor`,
+            scenario: `Kira panjang lintasan laser antara P(2, 3) dengan Bintang Q(7, 6). Bundarkan jawapan kepada 2 tempat perpuluhan.`,
+            coords: [`P(2, 3)`, `Q(7, 6)`],
+            points: [{ label: `P`, x: 2, y: 3, role: `start`, icon: `🤖` }, { label: `Q`, x: 7, y: 6, role: `target`, icon: `⭐` }],
+            obstacle: { type: `laser`, x1: 2, y1: 3, x2: 7, y2: 6, label: `PANCARAN CERMIN` },
+            hintVisual: { type: `triangle`, x1: 2, y1: 3, x2: 7, y2: 6, cx: 7, cy: 3 },
+            hintText: `d = √[(7 − 2)² + (6 − 3)²] = √(5² + 3²) = √34. Bundarkan kepada 2 tempat perpuluhan.`,
+            answer: 5.83,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan (cth: 5.83).`,
+            solutionSteps: [
+              `<code>PQ = √[(7 − 2)² + (6 − 3)²] = √(25 + 9) = √34</code>.`,
+              `<code>PQ ≈ 5.83 unit</code>.`
+            ]
+          },
+          {
+            id: `S2`,
+            title: `Laluan Kapsul Kecemasan`,
+            scenario: `Kapsul bergerak terus dari stesen A(3, 8) ke pintu keluar B(8, 6). Hitung jarak AB (2 tempat perpuluhan).`,
+            coords: [`A(3, 8)`, `B(8, 6)`],
+            points: [{ label: `A`, x: 3, y: 8, role: `start`, icon: `🤖` }, { label: `B`, x: 8, y: 6, role: `target`, icon: `⭐` }],
+            obstacle: { type: `flight-path`, x1: 3, y1: 8, x2: 8, y2: 6, label: `KAPSUL KECEMASAN` },
+            hintVisual: { type: `triangle`, x1: 3, y1: 8, x2: 8, y2: 6, cx: 8, cy: 8 },
+            hintText: `Beza x = 8 − 3 = 5, beza y = 6 − 8 = −2. Hitung √[5² + (−2)²] = √29.`,
+            answer: 5.39,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>AB = √[(8 − 3)² + (6 − 8)²] = √[5² + (−2)²] = √29</code>.`,
+              `<code>AB ≈ 5.39 unit</code>.`
+            ]
+          },
+          {
+            id: `S3`,
+            title: `Jarak Antara Dua Nod Tenaga`,
+            scenario: `Radar mengesan dua nod pada kedudukan R(1, 9) dan S(7, 3). Kira jarak RS (2 tempat perpuluhan).`,
+            coords: [`R(1, 9)`, `S(7, 3)`],
+            points: [{ label: `R`, x: 1, y: 9, role: `start`, icon: `🤖` }, { label: `S`, x: 7, y: 3, role: `target`, icon: `⭐` }],
+            obstacle: { type: `beam`, x1: 1, y1: 9, x2: 7, y2: 3, label: `MEDAN NOD` },
+            hintVisual: { type: `triangle`, x1: 1, y1: 9, x2: 7, y2: 3, cx: 7, cy: 9 },
+            hintText: `Hitung √[(7 − 1)² + (3 − 9)²] = √(36 + 36) = √72.`,
+            answer: 8.49,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>RS = √[6² + (−6)²] = √72</code>.`,
+              `<code>RS ≈ 8.49 unit</code>.`
+            ]
+          },
+          {
+            id: `S4`,
+            title: `Penjimatan Laluan Robo-Kiko`,
+            scenario: `Robo-Kiko boleh bergerak melalui sudut C(10, 2) dari T(2, 2) ke U(10, 8), atau bergerak terus secara condong dari T ke U. Berapakah penjimatan jarak apabila bergerak terus TU berbanding melalui C?`,
+            coords: [`T(2, 2)`, `C(10, 2)`, `U(10, 8)`],
+            points: [{ label: `T`, x: 2, y: 2, role: `start`, icon: `🤖` }, { label: `C`, x: 10, y: 2, role: `helper`, icon: `🚩` }, { label: `U`, x: 10, y: 8, role: `target`, icon: `⭐` }],
+            obstacle: { type: `hazard-zone`, x1: 6.2, y1: 2.8, x2: 9.2, y2: 5.2, label: `Raksasa Batu`, lPath: [{ x: 2, y: 2 }, { x: 10, y: 2 }, { x: 10, y: 8 }], tunnel: { x1: 2, y1: 2, x2: 10, y2: 8 } },
+            hintVisual: { type: `triangle`, x1: 2, y1: 2, x2: 10, y2: 8, cx: 10, cy: 2 },
+            hintText: `Jarak melalui C = (10 − 2) + (8 − 2) = 14. Jarak terus TU = √(8² + 6²) = 10. Cari beza 14 − 10.`,
+            answer: 4,
+            tolerance: 0.01,
+            inputNote: `Masukkan beza jarak dalam unit (integer).`,
+            solutionSteps: [
+              `Melalui C: <code>8 + 6 = 14 unit</code>. Terus TU: <code>√(8² + 6²) = 10 unit</code>.`,
+              `Penjimatan jarak = <code>14 − 10 = 4 unit</code>.`
+            ]
+          },
+          {
+            id: `S5`,
+            title: `Pancaran Tenaga Teras Vektor`,
+            scenario: `Kira jarak antara teras tenaga X(1, 2) dengan penerima Y(9, 7) (2 tempat perpuluhan).`,
+            coords: [`X(1, 2)`, `Y(9, 7)`],
+            points: [{ label: `X`, x: 1, y: 2, role: `start`, icon: `🤖` }, { label: `Y`, x: 9, y: 7, role: `target`, icon: `⭐` }],
+            obstacle: { type: `beam`, x1: 1, y1: 2, x2: 9, y2: 7, label: `PANCARAN VEKTOR` },
+            hintVisual: { type: `triangle`, x1: 1, y1: 2, x2: 9, y2: 7, cx: 9, cy: 2 },
+            hintText: `Hitung √[(9 − 1)² + (7 − 2)²] = √(64 + 25) = √89.`,
+            answer: 9.43,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>XY = √(8² + 5²) = √89</code>.`,
+              `<code>XY ≈ 9.43 unit</code>.`
+            ]
+          },
+          {
+            id: `S6`,
+            title: `Penerbangan Roket dari Titik Asalan`,
+            scenario: `Robo-Kiko berlepas dari asalan O(0, 0) ke stesen tinjau G(4, 9). Kira jarak penerbangan OG (2 tempat perpuluhan).`,
+            coords: [`O(0, 0)`, `G(4, 9)`],
+            points: [{ label: `O`, x: 0, y: 0, role: `start`, icon: `🤖` }, { label: `G`, x: 4, y: 9, role: `target`, icon: `⭐` }],
+            obstacle: { type: `flight-path`, x1: 0, y1: 0, x2: 4, y2: 9, label: `TRAJEKTORI ROKET` },
+            hintVisual: { type: `triangle`, x1: 0, y1: 0, x2: 4, y2: 9, cx: 4, cy: 0 },
+            hintText: `Hitung √(4² + 9²) = √(16 + 81) = √97.`,
+            answer: 9.85,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>OG = √(4² + 9²) = √97</code>.`,
+              `<code>OG ≈ 9.85 unit</code>.`
+            ]
+          },
+          {
+            id: `S7`,
+            title: `Menjejak Koordinat-y Tidak Diketahui`,
+            scenario: `Jarak antara nod H(2, 3) dengan Kiub Misteri K(6, y) di garisan x = 6 ialah 5 unit (y > 3). Cari nilai koordinat-y bagi titik K.`,
+            coords: [`H(2, 3)`, `K(6, y)`, `Jarak HK = 5`],
+            points: [{ label: `H`, x: 2, y: 3, role: `start`, icon: `🤖` }],
+            solvedPoints: [{ label: `K`, x: 6, y: 6, role: `target`, icon: `⭐` }],
+            obstacle: { type: `mystery-zone`, x1: 6, y1: 3.5, x2: 6, y2: 11, label: `KIUB K(6, y)` },
+            hintVisual: { type: `locus-y`, fixedX: 2, fixedY: 3, targetX: 6 },
+            hintText: `5² = (6 − 2)² + (y − 3)² → 25 = 16 + (y − 3)² → (y − 3)² = 9. Oleh sebab y > 3, y − 3 = 3.`,
+            answer: 6,
+            tolerance: 0.01,
+            inputNote: `Masukkan nilai koordinat-y (integer).`,
+            solutionSteps: [
+              `<code>25 = 4² + (y − 3)²</code> → <code>(y − 3)² = 9</code>.`,
+              `<code>y − 3 = 3</code> → <code>y = 6</code>.`
+            ]
+          },
+          {
+            id: `S8`,
+            title: `Laluan Segitiga Penderia`,
+            scenario: `Kira jarak antara penderia L(2, 11) dan M(10, 5) pada grid keselamatan.`,
+            coords: [`L(2, 11)`, `M(10, 5)`],
+            points: [{ label: `L`, x: 2, y: 11, role: `start`, icon: `🤖` }, { label: `M`, x: 10, y: 5, role: `target`, icon: `⭐` }],
+            obstacle: { type: `laser`, x1: 2, y1: 11, x2: 10, y2: 5, label: `GARIS PENDERIA` },
+            hintVisual: { type: `triangle`, x1: 2, y1: 11, x2: 10, y2: 5, cx: 10, cy: 11 },
+            hintText: `Beza x = 10 − 2 = 8, beza y = 5 − 11 = −6. Kira √[8² + (−6)²].`,
+            answer: 10,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `<code>LM = √[(10 − 2)² + (5 − 11)²] = √(64 + 36) = √100 = 10 unit</code>.`
+            ]
+          },
+          {
+            id: `S9`,
+            title: `Kabel Pemancar Condong`,
+            scenario: `Tentukan panjang kabel dari terminal N(4, 1) ke menara W(11, 5) (2 tempat perpuluhan).`,
+            coords: [`N(4, 1)`, `W(11, 5)`],
+            points: [{ label: `N`, x: 4, y: 1, role: `start`, icon: `🤖` }, { label: `W`, x: 11, y: 5, role: `target`, icon: `⭐` }],
+            obstacle: { type: `tunnel`, x1: 4, y1: 1, x2: 11, y2: 5, label: `KABEL PEMANCAR` },
+            hintVisual: { type: `triangle`, x1: 4, y1: 1, x2: 11, y2: 5, cx: 11, cy: 1 },
+            hintText: `Hitung √[(11 − 4)² + (5 − 1)²] = √(7² + 4²) = √65.`,
+            answer: 8.06,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>NW = √(7² + 4²) = √65 ≈ 8.06 unit</code>.`
+            ]
+          },
+          {
+            id: `S10`,
+            title: `Kunci Akhir Lembah Vektor`,
+            scenario: `Dua isyarat dipancarkan dari S(5, 5) ke A(1, 2) dan B(10, 5). Hitung jumlah kedua-dua jarak (SA + SB).`,
+            coords: [`S(5, 5)`, `A(1, 2)`, `B(10, 5)`],
+            points: [{ label: `S`, x: 5, y: 5, role: `start`, icon: `🤖` }, { label: `A`, x: 1, y: 2, role: `helper`, icon: `🚩` }, { label: `B`, x: 10, y: 5, role: `target`, icon: `⭐` }],
+            obstacle: { type: `dual-beam`, origin: { x: 5, y: 5 }, p1: { x: 1, y: 2 }, p2: { x: 10, y: 5 }, label: `DWI-ISYARAT` },
+            hintVisual: { type: `triangle`, x1: 1, y1: 2, x2: 5, y2: 5, cx: 5, cy: 2 },
+            hintText: `Kira SA = √[(1 − 5)² + (2 − 5)²] = 5 unit, dan SB (mengufuk pada y = 5) = 10 − 5 = 5 unit. Jumlahkan SA + SB.`,
+            answer: 10,
+            tolerance: 0.01,
+            inputNote: `Masukkan jumlah jarak (integer).`,
+            solutionSteps: [
+              `<code>SA = √[(−4)² + (−3)²] = 5 unit</code>.`,
+              `<code>SB = |10 − 5| = 5 unit</code>.`,
+              `Jumlah jarak = <code>5 + 5 = 10 unit</code>.`
+            ]
+          }
+        ]
+      },
+      {
+        id: `matriks`,
+        name: `Menara Matriks`,
+        label: `Aras Tinggi`,
+        gridMin: -8,
+        gridMax: 8,
+        showQuadrants: true,
+        questions: [
+          {
+            id: `T1`,
+            title: `Isyarat Rentas Sukuan II ke Sukuan I`,
+            scenario: `Robo-Kiko menghantar isyarat merentasi paksi-y dari P(−2, 6) di Sukuan II ke Bintang Q(4, 1) di Sukuan I. Kira jarak PQ (2 tempat perpuluhan).`,
+            coords: [`P(−2, 6)`, `Q(4, 1)`],
+            points: [{ label: `P`, x: -2, y: 6, role: `start`, icon: `🤖` }, { label: `Q`, x: 4, y: 1, role: `target`, icon: `⭐` }],
+            obstacle: { type: `beam`, x1: -2, y1: 6, x2: 4, y2: 1, label: `RENTAS SUKUAN` },
+            hintVisual: { type: `triangle`, x1: -2, y1: 6, x2: 4, y2: 1, cx: 4, cy: 6 },
+            hintText: `Beza x = 4 − (−2) = 6; beza y = 1 − 6 = −5. Kira √[6² + (−5)²] = √61.`,
+            answer: 7.81,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>PQ = √[(4 − (−2))² + (1 − 6)²] = √[6² + (−5)²] = √61</code>.`,
+              `<code>PQ ≈ 7.81 unit</code>.`
+            ]
+          },
+          {
+            id: `T2`,
+            title: `Terowong Sukuan III ke Sukuan I`,
+            scenario: `Terowong matriks menghubungkan A(−4, −3) pada Sukuan III ke pintu keluar B(8, 2) pada Sukuan I. Kira panjang terowong AB.`,
+            coords: [`A(−4, −3)`, `B(8, 2)`],
+            points: [{ label: `A`, x: -4, y: -3, role: `start`, icon: `🤖` }, { label: `B`, x: 8, y: 2, role: `target`, icon: `⭐` }],
+            obstacle: { type: `tunnel`, x1: -4, y1: -3, x2: 8, y2: 2, label: `TEROWONG MATRIKS` },
+            hintVisual: { type: `triangle`, x1: -4, y1: -3, x2: 8, y2: 2, cx: 8, cy: -3 },
+            hintText: `Beza x = 8 − (−4) = 12; beza y = 2 − (−3) = 5. Kira √(12² + 5²).`,
+            answer: 13,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `<code>AB = √[(8 − (−4))² + (2 − (−3))²] = √(12² + 5²) = √169 = 13 unit</code>.`
+            ]
+          },
+          {
+            id: `T3`,
+            title: `Menjejak Koordinat-x Tersembunyi`,
+            scenario: `Jarak antara kunci magnetik A(2, −3) dengan Kiub B(x, 5) ialah 10 unit. Titik B terletak di Sukuan I (x > 0). Cari nilai koordinat-x tersebut.`,
+            coords: [`A(2, −3)`, `B(x, 5)`, `Jarak AB = 10`],
+            points: [{ label: `A`, x: 2, y: -3, role: `start`, icon: `🤖` }],
+            solvedPoints: [{ label: `B`, x: 8, y: 5, role: `target`, icon: `⭐` }],
+            obstacle: { type: `mystery-zone`, x1: 0.5, y1: 5, x2: 8, y2: 5, label: `KIUB B(x, 5)` },
+            hintVisual: { type: `locus-x`, fixedX: 2, fixedY: -3, targetY: 5 },
+            hintText: `10² = (x − 2)² + [5 − (−3)]² → 100 = (x − 2)² + 64 → (x − 2)² = 36. Pilih nilai x positif (Sukuan I).`,
+            answer: 8,
+            tolerance: 0.01,
+            inputNote: `Masukkan nilai koordinat-x (integer).`,
+            solutionSteps: [
+              `<code>100 = (x − 2)² + 8²</code> → <code>(x − 2)² = 36</code>.`,
+              `<code>x − 2 = ±6</code> → <code>x = 8</code> atau <code>x = −4</code>. Di Sukuan I, <code>x = 8</code>.`
+            ]
+          },
+          {
+            id: `T4`,
+            title: `Menjejak Koordinat-y Negatif (Sukuan IV)`,
+            scenario: `Penderia laser di K(−2, 1) berjarak tepat 10 unit dari nod keselamatan L(4, y) di Sukuan IV (y < 0). Masukkan nilai koordinat-y (termasuk tanda negatif).`,
+            coords: [`K(−2, 1)`, `L(4, y)`, `Jarak KL = 10`],
+            points: [{ label: `K`, x: -2, y: 1, role: `start`, icon: `🤖` }],
+            solvedPoints: [{ label: `L`, x: 4, y: -7, role: `target`, icon: `⭐` }],
+            obstacle: { type: `mystery-zone`, x1: 4, y1: -0.5, x2: 4, y2: -7.5, label: `KIUB L(4, y)` },
+            hintVisual: { type: `locus-y`, fixedX: -2, fixedY: 1, targetX: 4 },
+            hintText: `10² = [4 − (−2)]² + (y − 1)² → 100 = 36 + (y − 1)² → (y − 1)² = 64. Pilih nilai y negatif.`,
+            answer: -7,
+            tolerance: 0.01,
+            inputNote: `Masukkan nilai integer negatif (gunakan butang −).`,
+            solutionSteps: [
+              `<code>100 = 6² + (y − 1)²</code> → <code>(y − 1)² = 64</code>.`,
+              `<code>y − 1 = ±8</code> → <code>y = 9</code> atau <code>y = −7</code>. Di Sukuan IV, <code>y = −7</code>.`
+            ]
+          },
+          {
+            id: `T5`,
+            title: `Jarak Mengufuk Rentas Paksi-y`,
+            scenario: `Robo-Kiko di M(−7, −4) pada Sukuan III menghantar isyarat ke N(6, −4) di Sukuan IV. Kira jarak mengufuk MN.`,
+            coords: [`M(−7, −4)`, `N(6, −4)`],
+            points: [{ label: `M`, x: -7, y: -4, role: `start`, icon: `🤖` }, { label: `N`, x: 6, y: -4, role: `target`, icon: `⭐` }],
+            obstacle: { type: `beam`, x1: -7, y1: -4, x2: 6, y2: -4, label: `PERISAI MENGAWAL` },
+            hintVisual: { type: `horizontal`, x1: -7, y1: -4, x2: 6, y2: -4 },
+            hintText: `Koordinat-y adalah sama (y = −4). Kira |6 − (−7)| = 6 + 7.`,
+            answer: 13,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Jarak MN = <code>|6 − (−7)| = 6 + 7 = 13 unit</code>.`
+            ]
+          },
+          {
+            id: `T6`,
+            title: `Isyarat Sukuan II ke Sukuan IV`,
+            scenario: `Pancaran laser bergerak dari E(−5, 4) ke F(3, −2). Tentukan panjang pancaran EF.`,
+            coords: [`E(−5, 4)`, `F(3, −2)`],
+            points: [{ label: `E`, x: -5, y: 4, role: `start`, icon: `🤖` }, { label: `F`, x: 3, y: -2, role: `target`, icon: `⭐` }],
+            obstacle: { type: `laser`, x1: -5, y1: 4, x2: 3, y2: -2, label: `LASER SILANG` },
+            hintVisual: { type: `triangle`, x1: -5, y1: 4, x2: 3, y2: -2, cx: 3, cy: 4 },
+            hintText: `Beza x = 3 − (−5) = 8; beza y = −2 − 4 = −6. Kira √[8² + (−6)²].`,
+            answer: 10,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `<code>EF = √[(3 − (−5))² + (−2 − 4)²] = √(8² + (−6)²) = √100 = 10 unit</code>.`
+            ]
+          },
+          {
+            id: `T7`,
+            title: `Menjejak Koordinat-x Negatif (Sukuan II)`,
+            scenario: `Jarak antara titik P(x, 4) di Sukuan II (x < 0) dengan titik Q(1, −4) ialah 10 unit. Cari nilai koordinat-x bagi P.`,
+            coords: [`P(x, 4)`, `Q(1, −4)`, `Jarak PQ = 10`],
+            points: [{ label: `Q`, x: 1, y: -4, role: `start`, icon: `🤖` }],
+            solvedPoints: [{ label: `P`, x: -5, y: 4, role: `target`, icon: `⭐` }],
+            obstacle: { type: `mystery-zone`, x1: -0.5, y1: 4, x2: -7.5, y2: 4, label: `KIUB P(x, 4)` },
+            hintVisual: { type: `locus-x`, fixedX: 1, fixedY: -4, targetY: 4 },
+            hintText: `10² = (1 − x)² + (−4 − 4)² → 100 = (1 − x)² + 64 → (1 − x)² = 36. Pilih nilai x negatif.`,
+            answer: -5,
+            tolerance: 0.01,
+            inputNote: `Masukkan nilai integer negatif (gunakan butang −).`,
+            solutionSteps: [
+              `<code>100 = (1 − x)² + (−8)²</code> → <code>(1 − x)² = 36</code>.`,
+              `<code>1 − x = ±6</code> → <code>x = −5</code> atau <code>x = 7</code>. Di Sukuan II, <code>x = −5</code>.`
+            ]
+          },
+          {
+            id: `T8`,
+            title: `Jarak Mencancang Rentas Paksi-x`,
+            scenario: `Kabel tegak dipasang dari R(−3, −6) di Sukuan III ke S(−3, 7) di Sukuan II. Kira panjang kabel RS.`,
+            coords: [`R(−3, −6)`, `S(−3, 7)`],
+            points: [{ label: `R`, x: -3, y: -6, role: `start`, icon: `🤖` }, { label: `S`, x: -3, y: 7, role: `target`, icon: `⭐` }],
+            obstacle: { type: `tunnel`, x1: -3, y1: -6, x2: -3, y2: 7, label: `KABEL TEGAK` },
+            hintVisual: { type: `vertical`, x1: -3, y1: -6, x2: -3, y2: 7 },
+            hintText: `Koordinat-x adalah sama (x = −3). Kira |7 − (−6)| = 7 + 6.`,
+            answer: 13,
+            tolerance: 0.01,
+            inputNote: `Masukkan jawapan integer tepat (unit).`,
+            solutionSteps: [
+              `Jarak RS = <code>|7 − (−6)| = 7 + 6 = 13 unit</code>.`
+            ]
+          },
+          {
+            id: `T9`,
+            title: `Lintasan Pepenjuru Sukuan III ke Sukuan IV`,
+            scenario: `Kira jarak antara stesen bawah tanah U(−6, −2) dan V(2, −7) (bundarkan kepada 2 tempat perpuluhan).`,
+            coords: [`U(−6, −2)`, `V(2, −7)`],
+            points: [{ label: `U`, x: -6, y: -2, role: `start`, icon: `🤖` }, { label: `V`, x: 2, y: -7, role: `target`, icon: `⭐` }],
+            obstacle: { type: `flight-path`, x1: -6, y1: -2, x2: 2, y2: -7, label: `LALUAN PEPENJURU` },
+            hintVisual: { type: `triangle`, x1: -6, y1: -2, x2: 2, y2: -7, cx: 2, cy: -2 },
+            hintText: `Beza x = 2 − (−6) = 8; beza y = −7 − (−2) = −5. Kira √[8² + (−5)²] = √89.`,
+            answer: 9.43,
+            tolerance: 0.02,
+            inputNote: `Bundarkan kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>UV = √[(2 − (−6))² + (−7 − (−2))²] = √(8² + (−5)²) = √89 ≈ 9.43 unit</code>.`
+            ]
+          },
+          {
+            id: `T10`,
+            title: `Misi Akhir: Kapsul Penyelamat Terdekat`,
+            scenario: `Pintu Utama terletak di asalan O(0, 0). Dua kapsul penyelamat dikesan di P(−6, 8) dan Q(3, −8). Kira jarak dari O ke kapsul yang lebih dekat (2 tempat perpuluhan).`,
+            coords: [`O(0, 0)`, `P(−6, 8)`, `Q(3, −8)`],
+            points: [{ label: `O`, x: 0, y: 0, role: `start`, icon: `🤖` }, { label: `P`, x: -6, y: 8, role: `helper`, icon: `🚩` }, { label: `Q`, x: 3, y: -8, role: `target`, icon: `⭐` }],
+            obstacle: { type: `dual-beam`, origin: { x: 0, y: 0 }, p1: { x: -6, y: 8 }, p2: { x: 3, y: -8 }, label: `IMBASAN KAPSUL` },
+            hintVisual: { type: `dual-origin`, p1: { x: -6, y: 8 }, p2: { x: 3, y: -8 } },
+            hintText: `Kira OP = √[(−6)² + 8²] = 10 unit dan OQ = √[3² + (−8)²] = √73 ≈ 8.54 unit. Pilih jarak yang lebih dekat.`,
+            answer: 8.54,
+            tolerance: 0.02,
+            inputNote: `Bundarkan jarak terdekat kepada 2 tempat perpuluhan.`,
+            solutionSteps: [
+              `<code>OP = √(36 + 64) = 10 unit</code>; <code>OQ = √(9 + 64) = √73 ≈ 8.54 unit</code>.`,
+              `Kapsul Q lebih dekat dengan jarak <code>8.54 unit</code>.`
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 6. PENGURUSAN KEADAAN & BUIH DIALOG KARTUN
+    // =========================================================================
+    const STORAGE_KEY = "pastel_grid_cartoon_3d_v2";
+
+    const appState = {
+      studentName: ``,
+      studentClass: ``,
+      teacherName: ``,
+      currentLevel: 0,
+      currentQ: 0,
+      solved: {},
+      hintsUsed: {},
+      attempts: {},
+      studentAnswers: {},
+      score: 0,
+      elapsedSeconds: 0,
+      hintVisible: false,
+      formulaVisible: false,
+      cursorCoord: null,
+      cameraMode: `3d`
+    };
+
+    let timerInterval = null;
+
+    function setComicBubble(faceEmoji, messageText) {
+      const faceEl = document.getElementById(`comic-face`);
+      const textEl = document.getElementById(`comic-text`);
+      const bubble = document.getElementById(`comic-speech-bubble`);
+      if (faceEl) faceEl.textContent = faceEmoji;
+      if (textEl) textEl.textContent = messageText;
+      if (bubble) {
+        bubble.style.animation = `none`;
+        bubble.offsetHeight;
+        bubble.style.animation = `popBubble 0.3s var(--ease-bounce)`;
+      }
+    }
+
+    function autoSaveState() {
+      try {
+        const dataToSave = {
+          studentName: appState.studentName,
+          studentClass: appState.studentClass,
+          teacherName: appState.teacherName,
+          currentLevel: appState.currentLevel,
+          currentQ: appState.currentQ,
+          solved: appState.solved,
+          hintsUsed: appState.hintsUsed,
+          attempts: appState.attempts,
+          studentAnswers: appState.studentAnswers,
+          score: appState.score,
+          elapsedSeconds: appState.elapsedSeconds
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+      } catch (e) {}
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.studentName) {
+          Object.assign(appState, parsed);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function getQuestionKey(levelIdx, qIdx) { return `${levelIdx}-${qIdx}`; }
+    function getCurrentLevel() { return LEVELS[appState.currentLevel]; }
+    function getCurrentQuestion() { return LEVELS[appState.currentLevel].questions[appState.currentQ]; }
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, `0`)}:${String(secs).padStart(2, `0`)}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(function () {
+        if (!appState.studentName || activeAppMode !== "game") return;
+        appState.elapsedSeconds += 1;
+        const timerEl = document.getElementById(`hud-timer`);
+        if (timerEl) timerEl.textContent = formatTime(appState.elapsedSeconds);
+        if (appState.elapsedSeconds % 5 === 0) autoSaveState();
+      }, 1000);
+    }
+
+    function getTotalSolvedCount() {
+      let count = 0;
+      LEVELS.forEach(function (lvl, lIdx) {
+        lvl.questions.forEach(function (_, qIdx) {
+          if (appState.solved[getQuestionKey(lIdx, qIdx)]) count += 1;
+        });
+      });
+      return count;
+    }
+
+    function getLevelSolvedCount(lIdx) {
+      let count = 0;
+      LEVELS[lIdx].questions.forEach(function (_, qIdx) {
+        if (appState.solved[getQuestionKey(lIdx, qIdx)]) count += 1;
+      });
+      return count;
+    }
+
+    // =========================================================================
+    // 7. ENJIN KARTUN 3D INTERAKTIF UTAMA (THREE.JS)
+    // =========================================================================
+    const Stage3D = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      worldGroup: null,
+      dynamicGroup: null,
+      cursorMesh: null,
+      robotGroup: null,
+      robotAnim: null,
+      robotHappyTimer: 0,
+      starMeshes: [],
+      cloudMeshes: [],
+      monsterMeshes: [],
+      pulseMeshes: [],
+      labelAnchors: [],
+      groundPlane: null,
+      raycaster: null,
+      pointer: null,
+      camTarget: null,
+      camRadius: 19,
+      camTheta: 0.62,
+      camPhi: 0.88,
+      targetRadius: 19,
+      targetTheta: 0.62,
+      targetPhi: 0.88,
+      isDragging: false,
+      dragMoved: false,
+      prevPointer: { x: 0, y: 0 },
+      clock: null,
+
+      init: function () {
+        const canvas = document.getElementById(`three-canvas`);
+        const wrapper = document.getElementById(`canvas-3d-wrapper`);
+        if (!canvas || !wrapper || typeof THREE === `undefined`) return;
+
+        this.scene = new THREE.Scene();
+        this.clock = new THREE.Clock();
+        this.camTarget = new THREE.Vector3(0, 0, 0);
+        this.raycaster = new THREE.Raycaster();
+        this.pointer = new THREE.Vector2();
+
+        const w = wrapper.clientWidth || 640;
+        const h = wrapper.clientHeight || 430;
+        this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 200);
+
+        this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        this.renderer.setSize(w, h);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8f3dc, 0.95);
+        hemiLight.position.set(0, 28, 0);
+        this.scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfffdf5, 0.85);
+        dirLight.position.set(14, 26, 16);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 70;
+        const d = 15;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        this.scene.add(dirLight);
+
+        this.worldGroup = new THREE.Group();
+        this.dynamicGroup = new THREE.Group();
+        this.scene.add(this.worldGroup);
+        this.scene.add(this.dynamicGroup);
+
+        const curGeo = new THREE.RingGeometry(0.28, 0.45, 24);
+        curGeo.rotateX(-Math.PI / 2);
+        const curMat = new THREE.MeshBasicMaterial({ color: 0xff6b9d, side: THREE.DoubleSide });
+        this.cursorMesh = new THREE.Mesh(curGeo, curMat);
+        this.cursorMesh.position.y = 0.04;
+        this.cursorMesh.visible = false;
+        this.scene.add(this.cursorMesh);
+
+        this.bindEvents(canvas, wrapper);
+        this.animate();
+      },
+
+      addCartoonOutline: function (mesh, thickness) {
+        if (!mesh || !mesh.geometry) return;
+        const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
+        const line = new THREE.LineSegments(
+          edges,
+          new THREE.LineBasicMaterial({ color: 0x2b2d42, linewidth: thickness || 1 })
+        );
+        mesh.add(line);
+      },
+
+      toWorldPos: function (gx, gy, lvl) {
+        const center = (lvl.gridMin + lvl.gridMax) / 2;
+        return new THREE.Vector3(gx - center, 0, -(gy - center));
+      },
+
+      toGridCoord: function (worldVec, lvl) {
+        const center = (lvl.gridMin + lvl.gridMax) / 2;
+        return {
+          x: Math.round(worldVec.x + center),
+          y: Math.round(-worldVec.z + center)
+        };
+      },
+
+      buildScene: function () {
+        if (!this.scene) return;
+        const lvl = getCurrentLevel();
+        const q = getCurrentQuestion();
+        const key = getQuestionKey(appState.currentLevel, appState.currentQ);
+        const isSolved = Boolean(appState.solved[key]);
+
+        while (this.worldGroup.children.length > 0) this.worldGroup.remove(this.worldGroup.children[0]);
+        while (this.dynamicGroup.children.length > 0) this.dynamicGroup.remove(this.dynamicGroup.children[0]);
+        this.starMeshes = [];
+        this.cloudMeshes = [];
+        this.monsterMeshes = [];
+        this.pulseMeshes = [];
+        this.labelAnchors = [];
+        this.robotGroup = null;
+        this.robotAnim = null;
+
+        const span = lvl.gridMax - lvl.gridMin;
+        const boardSize = span + 1.4;
+
+        const baseGeo = new THREE.BoxGeometry(boardSize, 0.55, boardSize);
+        const baseMat = new THREE.MeshToonMaterial({ color: 0xffffff });
+        const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+        baseMesh.position.y = -0.28;
+        baseMesh.receiveShadow = true;
+        this.addCartoonOutline(baseMesh);
+        this.worldGroup.add(baseMesh);
+
+        const rimGeo = new THREE.BoxGeometry(boardSize + 0.45, 0.45, boardSize + 0.45);
+        const rimColor = appState.currentLevel === 0 ? 0x6ee7b7 : (appState.currentLevel === 1 ? 0xffa6c9 : 0xc4b5fd);
+        const rimMat = new THREE.MeshToonMaterial({ color: rimColor });
+        const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+        rimMesh.position.y = -0.52;
+        this.addCartoonOutline(rimMesh);
+        this.worldGroup.add(rimMesh);
+
+        const half = boardSize / 2 + 0.55;
+        const treeSpots = [
+          [-half, -half], [half, -half], [-half, half], [half, half]
+        ];
+        treeSpots.forEach((pos) => {
+          const tree = this.createCartoonTree();
+          tree.position.set(pos[0], -0.2, pos[1]);
+          this.worldGroup.add(tree);
+        });
+
+        const cloudSpots = [
+          [-half - 1.5, 4.2, -half + 2],
+          [half + 1.8, 4.6, -2],
+          [0, 5.1, -half - 2.2]
+        ];
+        cloudSpots.forEach((cPos) => {
+          const cloud = this.createCartoonCloud();
+          cloud.position.set(cPos[0], cPos[1], cPos[2]);
+          this.worldGroup.add(cloud);
+          this.cloudMeshes.push(cloud);
+        });
+
+        const planeGeo = new THREE.PlaneGeometry(span + 1, span + 1);
+        planeGeo.rotateX(-Math.PI / 2);
+        this.groundPlane = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ visible: false }));
+        this.worldGroup.add(this.groundPlane);
+
+        const lineMatNormal = new THREE.LineBasicMaterial({ color: 0xd8d2f0 });
+        const lineMatAxis = new THREE.LineBasicMaterial({ color: 0x523dc2 });
+
+        for (let v = lvl.gridMin; v <= lvl.gridMax; v += 1) {
+          const pStartX = this.toWorldPos(v, lvl.gridMin, lvl);
+          const pEndX = this.toWorldPos(v, lvl.gridMax, lvl);
+          const geoX = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(pStartX.x, 0.01, pStartX.z),
+            new THREE.Vector3(pEndX.x, 0.01, pEndX.z)
+          ]);
+          this.worldGroup.add(new THREE.Line(geoX, v === 0 ? lineMatAxis : lineMatNormal));
+
+          const pStartY = this.toWorldPos(lvl.gridMin, v, lvl);
+          const pEndY = this.toWorldPos(lvl.gridMax, v, lvl);
+          const geoY = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(pStartY.x, 0.01, pStartY.z),
+            new THREE.Vector3(pEndY.x, 0.01, pEndY.z)
+          ]);
+          this.worldGroup.add(new THREE.Line(geoY, v === 0 ? lineMatAxis : lineMatNormal));
+
+          if (v % 2 === 0) {
+            const xAxisPos = this.toWorldPos(v, 0, lvl);
+            this.labelAnchors.push({ pos: new THREE.Vector3(xAxisPos.x, 0.05, xAxisPos.z + 0.55), text: String(v), cls: `is-axis` });
+            if (v !== 0) {
+              const yAxisPos = this.toWorldPos(0, v, lvl);
+              this.labelAnchors.push({ pos: new THREE.Vector3(yAxisPos.x - 0.55, 0.05, yAxisPos.z), text: String(v), cls: `is-axis` });
+            }
+          }
+        }
+
+        const xAxisBarGeo = new THREE.CylinderGeometry(0.06, 0.06, span + 0.4, 12);
+        xAxisBarGeo.rotateZ(Math.PI / 2);
+        const axisBarMat = new THREE.MeshToonMaterial({ color: 0x846ef5 });
+        const z0 = this.toWorldPos(0, 0, lvl).z;
+        const x0 = this.toWorldPos(0, 0, lvl).x;
+
+        const xBar = new THREE.Mesh(xAxisBarGeo, axisBarMat);
+        xBar.position.set(0, 0.03, z0);
+        this.worldGroup.add(xBar);
+
+        const yAxisBarGeo = new THREE.CylinderGeometry(0.06, 0.06, span + 0.4, 12);
+        yAxisBarGeo.rotateX(Math.PI / 2);
+        const yBar = new THREE.Mesh(yAxisBarGeo, axisBarMat);
+        yBar.position.set(x0, 0.03, 0);
+        this.worldGroup.add(yBar);
+
+        this.labelAnchors.push({ pos: new THREE.Vector3(span / 2 + 0.55, 0.15, z0), text: `Paksi-x`, cls: `is-axis` });
+        this.labelAnchors.push({ pos: new THREE.Vector3(x0, 0.15, -(span / 2 + 0.55)), text: `Paksi-y`, cls: `is-axis` });
+
+        this.buildObstacles3D(q, lvl, isSolved);
+
+        if (appState.hintVisible || isSolved) {
+          this.buildHint3D(q, lvl);
+        }
+
+        if (isSolved) {
+          const allPts = q.solvedPoints ? q.points.concat(q.solvedPoints) : q.points;
+          if (q.id === `T10`) {
+            this.createBeam3D(this.toWorldPos(0, 0, lvl), this.toWorldPos(3, -8, lvl), 0x2ec4a6, 0.14);
+          } else if (allPts.length >= 2) {
+            this.createBeam3D(
+              this.toWorldPos(allPts[0].x, allPts[0].y, lvl),
+              this.toWorldPos(allPts[allPts.length - 1].x, allPts[allPts.length - 1].y, lvl),
+              0x2ec4a6,
+              0.14
+            );
+          }
+        }
+
+        const pointsToRender = isSolved && q.solvedPoints ? q.points.concat(q.solvedPoints) : q.points;
+        pointsToRender.forEach((pt) => {
+          const wPos = this.toWorldPos(pt.x, pt.y, lvl);
+          if (pt.role === `start`) {
+            this.robotGroup = this.createCartoonRobot();
+            this.robotGroup.position.copy(wPos);
+            this.dynamicGroup.add(this.robotGroup);
+          } else {
+            const cColor = pt.role === `helper` ? 0xffb703 : 0xff6b9d;
+            const starObj = this.createCartoonStar(cColor);
+            starObj.position.set(wPos.x, 0.72, wPos.z);
+            this.dynamicGroup.add(starObj);
+            this.starMeshes.push(starObj);
+
+            const ringGeo = new THREE.RingGeometry(0.34, 0.5, 28);
+            ringGeo.rotateX(-Math.PI / 2);
+            const ringMat = new THREE.MeshBasicMaterial({ color: cColor, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.position.set(wPos.x, 0.03, wPos.z);
+            this.dynamicGroup.add(ring);
+            this.pulseMeshes.push(ring);
+          }
+
+          const iconStr = pt.role === `start` ? `${fcState.mascot} ` : (pt.icon ? `${pt.icon} ` : ``);
+          const cls = pt.role === `start` ? `is-start` : (pt.role === `helper` ? `is-helper` : `is-target`);
+          this.labelAnchors.push({
+            pos: new THREE.Vector3(wPos.x, 1.5, wPos.z),
+            text: `${iconStr}${pt.label}(${pt.x}, ${pt.y})`,
+            cls: cls
+          });
+        });
+
+        this.updateLabelsOverlay();
+      },
+
+      createCartoonRobot: function () {
+        const group = new THREE.Group();
+
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.36, 0.42, 0.14, 20),
+          new THREE.MeshToonMaterial({ color: 0x2ec4a6 })
+        );
+        base.position.y = 0.07;
+        this.addCartoonOutline(base);
+        group.add(base);
+
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.34, 0.44, 18),
+          new THREE.MeshToonMaterial({ color: 0x6ee7b7 })
+        );
+        body.position.y = 0.38;
+        body.castShadow = true;
+        this.addCartoonOutline(body);
+        group.add(body);
+
+        const head = new THREE.Mesh(
+          new THREE.BoxGeometry(0.54, 0.42, 0.46),
+          new THREE.MeshToonMaterial({ color: 0xffffff })
+        );
+        head.position.y = 0.84;
+        head.castShadow = true;
+        this.addCartoonOutline(head);
+        group.add(head);
+
+        const earGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.1, 16);
+        earGeo.rotateZ(Math.PI / 2);
+        const earMat = new THREE.MeshToonMaterial({ color: 0xff6b9d });
+        const earL = new THREE.Mesh(earGeo, earMat);
+        earL.position.set(-0.31, 0.84, 0);
+        const earR = new THREE.Mesh(earGeo, earMat);
+        earR.position.set(0.31, 0.84, 0);
+        group.add(earL, earR);
+
+        const eyeGeo = new THREE.SphereGeometry(0.075, 14, 14);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x23253a });
+        const pupilGeo = new THREE.SphereGeometry(0.028, 10, 10);
+        const pupilMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+        const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+        eyeL.position.set(-0.12, 0.86, 0.22);
+        const pupL = new THREE.Mesh(pupilGeo, pupilMat);
+        pupL.position.set(-0.1, 0.88, 0.28);
+
+        const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+        eyeR.position.set(0.12, 0.86, 0.22);
+        const pupR = new THREE.Mesh(pupilGeo, pupilMat);
+        pupR.position.set(0.14, 0.88, 0.28);
+        group.add(eyeL, pupL, eyeR, pupR);
+
+        const blushGeo = new THREE.SphereGeometry(0.045, 10, 10);
+        const blushMat = new THREE.MeshBasicMaterial({ color: 0xff8fab });
+        const blushL = new THREE.Mesh(blushGeo, blushMat);
+        blushL.position.set(-0.18, 0.78, 0.22);
+        const blushR = new THREE.Mesh(blushGeo, blushMat);
+        blushR.position.set(0.18, 0.78, 0.22);
+        group.add(blushL, blushR);
+
+        const stem = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.025, 0.025, 0.2, 8),
+          new THREE.MeshToonMaterial({ color: 0x2b2d42 })
+        );
+        stem.position.y = 1.12;
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 14, 14),
+          new THREE.MeshToonMaterial({ color: 0xffb703 })
+        );
+        ball.position.y = 1.24;
+        this.addCartoonOutline(ball);
+        group.add(stem, ball);
+
+        return group;
+      },
+
+      createCartoonStar: function (hexColor) {
+        const group = new THREE.Group();
+        const starShape = new THREE.Shape();
+        const outerR = 0.42;
+        const innerR = 0.19;
+        for (let i = 0; i < 10; i += 1) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+          if (i === 0) starShape.moveTo(x, y);
+          else starShape.lineTo(x, y);
+        }
+        starShape.closePath();
+
+        const extrudeGeo = new THREE.ExtrudeGeometry(starShape, {
+          depth: 0.14,
+          bevelEnabled: true,
+          bevelThickness: 0.03,
+          bevelSize: 0.03,
+          bevelSegments: 2
+        });
+        extrudeGeo.center();
+
+        const starMesh = new THREE.Mesh(
+          extrudeGeo,
+          new THREE.MeshToonMaterial({ color: hexColor })
+        );
+        starMesh.castShadow = true;
+        this.addCartoonOutline(starMesh);
+        group.add(starMesh);
+
+        const ped = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.26, 0.34, 0.12, 18),
+          new THREE.MeshToonMaterial({ color: 0xffffff })
+        );
+        ped.position.y = -0.64;
+        this.addCartoonOutline(ped);
+        group.add(ped);
+
+        return group;
+      },
+
+      createCartoonTree: function () {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.2, 0.85, 10),
+          new THREE.MeshToonMaterial({ color: 0xd4a373 })
+        );
+        trunk.position.y = 0.42;
+        this.addCartoonOutline(trunk);
+        tree.add(trunk);
+
+        const crown1 = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.55, 1),
+          new THREE.MeshToonMaterial({ color: 0x52b788 })
+        );
+        crown1.position.y = 1.05;
+        crown1.castShadow = true;
+        tree.add(crown1);
+
+        const crown2 = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.38, 1),
+          new THREE.MeshToonMaterial({ color: 0x95d5b2 })
+        );
+        crown2.position.set(0.22, 1.38, 0.1);
+        tree.add(crown2);
+
+        return tree;
+      },
+
+      createCartoonCloud: function () {
+        const cloud = new THREE.Group();
+        const mat = new THREE.MeshToonMaterial({ color: 0xffffff });
+        const puffs = [
+          [0, 0, 0, 0.55],
+          [-0.45, -0.08, 0.05, 0.4],
+          [0.48, -0.06, -0.05, 0.42],
+          [0.15, 0.22, 0, 0.38]
+        ];
+        puffs.forEach((p) => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(p[3], 12, 12), mat);
+          m.position.set(p[0], p[1], p[2]);
+          cloud.add(m);
+        });
+        return cloud;
+      },
+
+      createBeam3D: function (p1, p2, hexColor, radius) {
+        const start = new THREE.Vector3(p1.x, 0.16, p1.z);
+        const end = new THREE.Vector3(p2.x, 0.16, p2.z);
+        const dir = new THREE.Vector3().subVectors(end, start);
+        const len = dir.length();
+        if (len < 0.01) return;
+
+        const geo = new THREE.CylinderGeometry(radius || 0.075, radius || 0.075, len, 12);
+        const mat = new THREE.MeshToonMaterial({
+          color: hexColor,
+          transparent: true,
+          opacity: 0.92
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(start).add(end).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        this.dynamicGroup.add(mesh);
+      },
+
+      buildObstacles3D: function (q, lvl, isSolved) {
+        if (!q.obstacle) return;
+        const obs = q.obstacle;
+
+        if (obs.type === `hazard-zone`) {
+          const pMin = this.toWorldPos(Math.min(obs.x1, obs.x2), Math.min(obs.y1, obs.y2), lvl);
+          const pMax = this.toWorldPos(Math.max(obs.x1, obs.x2), Math.max(obs.y1, obs.y2), lvl);
+          const w = Math.abs(pMax.x - pMin.x);
+          const d = Math.abs(pMax.z - pMin.z);
+          const h = 1.05;
+
+          const monsterGroup = new THREE.Group();
+          const boxGeo = new THREE.BoxGeometry(w, h, d);
+          const boxMat = new THREE.MeshToonMaterial({ color: 0xff6b9d });
+          const box = new THREE.Mesh(boxGeo, boxMat);
+          box.castShadow = true;
+          box.receiveShadow = true;
+          this.addCartoonOutline(box);
+          monsterGroup.add(box);
+
+          const eyeGeo = new THREE.SphereGeometry(0.11, 12, 12);
+          const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+          const pupGeo = new THREE.SphereGeometry(0.055, 10, 10);
+          const pupMat = new THREE.MeshBasicMaterial({ color: 0x23253a });
+
+          const e1 = new THREE.Mesh(eyeGeo, eyeMat);
+          e1.position.set(-w * 0.2, 0.12, d / 2 + 0.02);
+          const p1 = new THREE.Mesh(pupGeo, pupMat);
+          p1.position.set(-w * 0.2, 0.12, d / 2 + 0.1);
+
+          const e2 = new THREE.Mesh(eyeGeo, eyeMat);
+          e2.position.set(w * 0.2, 0.12, d / 2 + 0.02);
+          const p2 = new THREE.Mesh(pupGeo, pupMat);
+          p2.position.set(w * 0.2, 0.12, d / 2 + 0.1);
+
+          monsterGroup.add(e1, p1, e2, p2);
+
+          const hornGeo = new THREE.ConeGeometry(0.14, 0.34, 8);
+          const hornMat = new THREE.MeshToonMaterial({ color: 0xffb703 });
+          const h1 = new THREE.Mesh(hornGeo, hornMat);
+          h1.position.set(-w * 0.25, h / 2 + 0.16, 0);
+          const h2 = new THREE.Mesh(hornGeo, hornMat);
+          h2.position.set(w * 0.25, h / 2 + 0.16, 0);
+          monsterGroup.add(h1, h2);
+
+          monsterGroup.position.set((pMin.x + pMax.x) / 2, h / 2, (pMin.z + pMax.z) / 2);
+          this.dynamicGroup.add(monsterGroup);
+          this.monsterMeshes.push(monsterGroup);
+
+          this.labelAnchors.push({
+            pos: new THREE.Vector3(monsterGroup.position.x, h + 0.55, monsterGroup.position.z),
+            text: `👾 ${obs.label}`,
+            cls: `is-hazard`
+          });
+
+          if (obs.lPath && obs.lPath.length >= 3) {
+            for (let i = 0; i < obs.lPath.length - 1; i += 1) {
+              this.createBeam3D(
+                this.toWorldPos(obs.lPath[i].x, obs.lPath[i].y, lvl),
+                this.toWorldPos(obs.lPath[i + 1].x, obs.lPath[i + 1].y, lvl),
+                0xffb703,
+                0.065
+              );
+            }
+          }
+          if (obs.tunnel) {
+            this.createBeam3D(
+              this.toWorldPos(obs.tunnel.x1, obs.tunnel.y1, lvl),
+              this.toWorldPos(obs.tunnel.x2, obs.tunnel.y2, lvl),
+              0x2ec4a6,
+              0.055
+            );
+          }
+        }
+
+        if (obs.type === `laser` || obs.type === `beam` || obs.type === `tunnel` || obs.type === `flight-path`) {
+          const p1 = this.toWorldPos(obs.x1, obs.y1, lvl);
+          const p2 = this.toWorldPos(obs.x2, obs.y2, lvl);
+          const color = obs.type === `laser` ? 0xef476f :
+                        obs.type === `tunnel` ? 0x846ef5 : 0x2ec4a6;
+          this.createBeam3D(p1, p2, color, obs.type === `tunnel` ? 0.11 : 0.07);
+        }
+
+        if (obs.type === `dual-beam`) {
+          const po = this.toWorldPos(obs.origin.x, obs.origin.y, lvl);
+          this.createBeam3D(po, this.toWorldPos(obs.p1.x, obs.p1.y, lvl), 0xffb703, 0.07);
+          this.createBeam3D(po, this.toWorldPos(obs.p2.x, obs.p2.y, lvl), 0xff6b9d, 0.07);
+        }
+
+        if (obs.type === `mystery-zone` && !isSolved) {
+          const p1 = this.toWorldPos(obs.x1, obs.y1, lvl);
+          const p2 = this.toWorldPos(obs.x2, obs.y2, lvl);
+          this.createBeam3D(p1, p2, 0xffb703, 0.055);
+
+          const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+          const mBox = new THREE.Mesh(
+            new THREE.BoxGeometry(0.62, 0.62, 0.62),
+            new THREE.MeshToonMaterial({ color: 0xffb703 })
+          );
+          mBox.position.set(mid.x, 0.62, mid.z);
+          mBox.castShadow = true;
+          this.addCartoonOutline(mBox);
+          this.dynamicGroup.add(mBox);
+          this.starMeshes.push(mBox);
+
+          this.labelAnchors.push({
+            pos: new THREE.Vector3(mid.x, 1.38, mid.z),
+            text: `❓ ${obs.label}`,
+            cls: `is-helper`
+          });
+        }
+      },
+
+      buildHint3D: function (q, lvl) {
+        const hv = q.hintVisual;
+        if (!hv) return;
+        const hintColor = 0xffb703;
+
+        if (hv.type === `horizontal` || hv.type === `vertical`) {
+          this.createBeam3D(this.toWorldPos(hv.x1, hv.y1, lvl), this.toWorldPos(hv.x2, hv.y2, lvl), hintColor, 0.085);
+        } else if (hv.type === `triangle`) {
+          const p1 = this.toWorldPos(hv.x1, hv.y1, lvl);
+          const p2 = this.toWorldPos(hv.x2, hv.y2, lvl);
+          const pc = this.toWorldPos(hv.cx, hv.cy, lvl);
+          this.createBeam3D(p1, pc, hintColor, 0.08);
+          this.createBeam3D(pc, p2, hintColor, 0.08);
+
+          const cornerSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(0.2, 16, 16),
+            new THREE.MeshToonMaterial({ color: hintColor })
+          );
+          cornerSphere.position.set(pc.x, 0.22, pc.z);
+          this.addCartoonOutline(cornerSphere);
+          this.dynamicGroup.add(cornerSphere);
+
+          this.labelAnchors.push({
+            pos: new THREE.Vector3(pc.x, 0.9, pc.z),
+            text: `Sudut Tegak C(${hv.cx}, ${hv.cy})`,
+            cls: `is-helper`
+          });
+        } else if (hv.type === `locus-x`) {
+          this.createBeam3D(
+            this.toWorldPos(lvl.gridMin, hv.targetY, lvl),
+            this.toWorldPos(lvl.gridMax, hv.targetY, lvl),
+            hintColor,
+            0.065
+          );
+        } else if (hv.type === `locus-y`) {
+          this.createBeam3D(
+            this.toWorldPos(hv.targetX, lvl.gridMin, lvl),
+            this.toWorldPos(hv.targetX, lvl.gridMax, lvl),
+            hintColor,
+            0.065
+          );
+        } else if (hv.type === `dual-origin`) {
+          const po = this.toWorldPos(0, 0, lvl);
+          this.createBeam3D(po, this.toWorldPos(hv.p1.x, hv.p1.y, lvl), hintColor, 0.075);
+          this.createBeam3D(po, this.toWorldPos(hv.p2.x, hv.p2.y, lvl), hintColor, 0.075);
+        }
+      },
+
+      triggerRobotTravel: function () {
+        if (!this.robotGroup) return;
+        const lvl = getCurrentLevel();
+        const q = getCurrentQuestion();
+        const allPts = q.solvedPoints ? q.points.concat(q.solvedPoints) : q.points;
+        if (allPts.length < 2) return;
+
+        const targetPt = q.id === `T10` ? { x: 3, y: -8 } : allPts[allPts.length - 1];
+        const startPos = this.toWorldPos(allPts[0].x, allPts[0].y, lvl);
+        const endPos = this.toWorldPos(targetPt.x, targetPt.y, lvl);
+        this.robotAnim = {
+          start: startPos,
+          end: endPos,
+          progress: 0
+        };
+        this.robotHappyTimer = 2.4;
+      },
+
+      updateLabelsOverlay: function () {
+        const overlay = document.getElementById(`labels-3d-overlay`);
+        const wrapper = document.getElementById(`canvas-3d-wrapper`);
+        if (!overlay || !wrapper || !this.camera) return;
+
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        overlay.innerHTML = ``;
+
+        this.labelAnchors.forEach((item) => {
+          const proj = item.pos.clone().project(this.camera);
+          if (proj.z > 1) return;
+          const sx = (proj.x * 0.5 + 0.5) * w;
+          const sy = (-(proj.y * 0.5) + 0.5) * h;
+
+          if (sx < -40 || sx > w + 40 || sy < -20 || sy > h + 20) return;
+          const tag = document.createElement(`div`);
+          tag.className = `float-label-3d ${item.cls}`;
+          tag.style.left = `${sx}px`;
+          tag.style.top = `${sy}px`;
+          tag.textContent = item.text;
+          overlay.appendChild(tag);
+        });
+      },
+
+      bindEvents: function (canvas, wrapper) {
+        const self = this;
+
+        canvas.addEventListener(`pointerdown`, function (e) {
+          self.isDragging = true;
+          self.dragMoved = false;
+          self.prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener(`pointermove`, function (e) {
+          if (self.isDragging) {
+            const dx = e.clientX - self.prevPointer.x;
+            const dy = e.clientY - self.prevPointer.y;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) self.dragMoved = true;
+            self.targetTheta -= dx * 0.0085;
+            self.targetPhi = Math.max(0.12, Math.min(1.42, self.targetPhi - dy * 0.0085));
+            self.prevPointer = { x: e.clientX, y: e.clientY };
+          }
+        });
+
+        window.addEventListener(`pointerup`, function () {
+          self.isDragging = false;
+        });
+
+        canvas.addEventListener(`pointermove`, function (e) {
+          if (self.isDragging) return;
+          self.inspectGridAtPointer(e, canvas);
+        });
+
+        canvas.addEventListener(`click`, function (e) {
+          if (self.dragMoved) return;
+          SoundFX.click();
+          self.inspectGridAtPointer(e, canvas);
+        });
+
+        canvas.addEventListener(`wheel`, function (e) {
+          e.preventDefault();
+          self.targetRadius = Math.max(10, Math.min(32, self.targetRadius + e.deltaY * 0.012));
+        }, { passive: false });
+
+        window.addEventListener(`resize`, function () {
+          if (!self.renderer || !self.camera || !wrapper) return;
+          const nw = wrapper.clientWidth;
+          const nh = wrapper.clientHeight;
+          if (!nw || !nh) return;
+          self.camera.aspect = nw / nh;
+          self.camera.updateProjectionMatrix();
+          self.renderer.setSize(nw, nh);
+        });
+      },
+
+      inspectGridAtPointer: function (e, canvas) {
+        if (!this.groundPlane || !this.camera) return;
+        const rect = canvas.getBoundingClientRect();
+        this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        this.raycaster.setFromCamera(this.pointer, this.camera);
+        const hits = this.raycaster.intersectObject(this.groundPlane);
+        if (hits.length > 0) {
+          const lvl = getCurrentLevel();
+          const coord = this.toGridCoord(hits[0].point, lvl);
+          if (coord.x >= lvl.gridMin && coord.x <= lvl.gridMax && coord.y >= lvl.gridMin && coord.y <= lvl.gridMax) {
+            appState.cursorCoord = coord;
+            const wPos = this.toWorldPos(coord.x, coord.y, lvl);
+            if (this.cursorMesh) {
+              this.cursorMesh.position.set(wPos.x, 0.04, wPos.z);
+              this.cursorMesh.visible = true;
+            }
+            const readout = document.getElementById(`scanner-coords`);
+            if (readout) readout.textContent = `(x, y) = (${coord.x}, ${coord.y})`;
+          }
+        }
+      },
+
+      animate: function () {
+        requestAnimationFrame(() => this.animate());
+        if (!this.renderer || !this.scene || !this.camera) return;
+
+        const dt = this.clock.getDelta();
+        const elapsed = this.clock.getElapsedTime();
+
+        this.camRadius += (this.targetRadius - this.camRadius) * 0.14;
+        this.camTheta += (this.targetTheta - this.camTheta) * 0.14;
+        this.camPhi += (this.targetPhi - this.camPhi) * 0.14;
+
+        this.camera.position.x = this.camRadius * Math.sin(this.camPhi) * Math.sin(this.camTheta);
+        this.camera.position.y = this.camRadius * Math.cos(this.camPhi);
+        this.camera.position.z = this.camRadius * Math.sin(this.camPhi) * Math.cos(this.camTheta);
+        this.camera.lookAt(this.camTarget);
+
+        this.starMeshes.forEach((s, idx) => {
+          s.rotation.y += dt * 1.9;
+          s.position.y = 0.72 + Math.sin(elapsed * 3.0 + idx) * 0.11;
+        });
+
+        this.monsterMeshes.forEach((m, idx) => {
+          m.rotation.z = Math.sin(elapsed * 2.4 + idx) * 0.06;
+        });
+
+        this.cloudMeshes.forEach((c, idx) => {
+          c.position.x += Math.sin(elapsed * 0.4 + idx) * 0.004;
+        });
+
+        this.pulseMeshes.forEach((r, idx) => {
+          const s = 1 + ((elapsed * 1.4 + idx * 0.4) % 1) * 1.1;
+          r.scale.set(s, s, 1);
+          r.material.opacity = Math.max(0, 1 - ((elapsed * 1.4 + idx * 0.4) % 1));
+        });
+
+        if (this.robotGroup) {
+          if (this.robotAnim) {
+            this.robotAnim.progress = Math.min(1, this.robotAnim.progress + dt * 1.25);
+            const t = this.robotAnim.progress;
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            this.robotGroup.position.lerpVectors(this.robotAnim.start, this.robotAnim.end, ease);
+            this.robotGroup.position.y = Math.sin(t * Math.PI) * 0.85;
+            this.robotGroup.rotation.y += dt * 6;
+            if (t >= 1) {
+              this.robotAnim = null;
+              this.robotGroup.rotation.y = 0;
+            }
+          } else if (this.robotHappyTimer > 0) {
+            this.robotHappyTimer -= dt;
+            this.robotGroup.position.y = Math.abs(Math.sin(elapsed * 9)) * 0.35;
+          } else {
+            this.robotGroup.position.y = Math.abs(Math.sin(elapsed * 2.5)) * 0.05;
+          }
+        }
+
+        this.renderer.render(this.scene, this.camera);
+        this.updateLabelsOverlay();
+      }
+    };
+
+    function setCameraMode(mode) {
+      SoundFX.click();
+      appState.cameraMode = mode;
+      const btn3d = document.getElementById(`btn-cam-3d`);
+      const btnTop = document.getElementById(`btn-cam-top`);
+      if (btn3d) btn3d.className = mode === `3d` ? `btn-pastel is-lavender is-sm` : `btn-pastel is-sm`;
+      if (btnTop) btnTop.className = mode === `top` ? `btn-pastel is-lavender is-sm` : `btn-pastel is-sm`;
+
+      if (mode === `top`) {
+        Stage3D.targetTheta = 0;
+        Stage3D.targetPhi = 0.06;
+        Stage3D.targetRadius = 21;
+      } else {
+        Stage3D.targetTheta = 0.62;
+        Stage3D.targetPhi = 0.88;
+        Stage3D.targetRadius = 19;
+      }
+    }
+
+    function resetCameraView() {
+      setCameraMode(`3d`);
+    }
+
+    // =========================================================================
+    // 8. AUTO-JANA & MUAT TURUN LAPORAN KEPUTUSAN PENUH DALAM PDF
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&`)
+        .replace(/</g, `<`)
+        .replace(/>/g, `>`)
+        .replace(/"/g, `"`);
+    }
+
+    function buildPrintablePdfDocument() {
+      const sheet = document.getElementById(`pdf-print-sheet`);
+      if (!sheet) return;
+
+      const lvlIdx = appState.currentLevel;
+      const lvlObj = LEVELS[lvlIdx];
+      const solvedInLvl = getLevelSolvedCount(lvlIdx);
+      const totalSolved = getTotalSolvedCount();
+      const dateStr = new Date().toLocaleString(`ms-MY`, {
+        day: `2-digit`, month: `long`, year: `numeric`, hour: `2-digit`, minute: `2-digit`
+      });
+
+      const rowsHtml = lvlObj.questions.map(function (q, idx) {
+        const key = getQuestionKey(lvlIdx, idx);
+        const isSolved = Boolean(appState.solved[key]);
+        const usedHint = Boolean(appState.hintsUsed[key]);
+        const studentAns = appState.studentAnswers[key] !== undefined ? appState.studentAnswers[key] : `—`;
+        const marks = isSolved ? (usedHint ? `80` : `100`) : `0`;
+        const statusText = isSolved ? `✓ Lulus` : `Belum Selesai`;
+
+        return `
+          <tr>
+            <td><strong>PIN ${String(idx + 1).padStart(2, `0`)} (${q.id})</strong></td>
+            <td>${escapeHtml(q.title)}</td>
+            <td><code>${escapeHtml(q.coords.join(`, `))}</code></td>
+            <td><strong>${escapeHtml(String(studentAns))}</strong></td>
+            <td>${escapeHtml(String(q.answer))}</td>
+            <td>${usedHint ? `Ya` : `Tidak`}</td>
+            <td><strong>${statusText} (${marks} m)</strong></td>
+          </tr>
+        `;
+      }).join(``);
+
+      sheet.innerHTML = `
+        <div class="pdf-header-box">
+          <h1>LAPORAN KEPUTUSAN ESCAPE ROOM KARTUN 3D: MISI MENYELAMAT GRID</h1>
+          <p>Kurikulum Standard Sekolah Menengah (KSSM) — Matematik Tingkatan 2 (Bab 7: Koordinat)</p>
+        </div>
+
+        <div class="pdf-meta-grid">
+          <div><strong>Nama Murid:</strong> ${escapeHtml(appState.studentName)}</div>
+          <div><strong>Kelas:</strong> ${escapeHtml(appState.studentClass)}</div>
+          <div><strong>Nama Guru:</strong> ${escapeHtml(appState.teacherName)}</div>
+          <div><strong>Aras Laporan:</strong> ${escapeHtml(lvlObj.label)} (${escapeHtml(lvlObj.name)})</div>
+          <div><strong>Tarikh & Masa Jana:</strong> ${escapeHtml(dateStr)}</div>
+          <div><strong>Tempoh Misi:</strong> ${escapeHtml(formatTime(appState.elapsedSeconds))}</div>
+        </div>
+
+        <div class="pdf-summary-row">
+          <div class="pdf-kpi"><span>Skor Keseluruhan</span><strong>${appState.score} Mata</strong></div>
+          <div class="pdf-kpi"><span>PIN Aras Ini</span><strong>${solvedInLvl} / 10</strong></div>
+          <div class="pdf-kpi"><span>Jumlah Semua Aras</span><strong>${totalSolved} / 30</strong></div>
+          <div class="pdf-kpi"><span>Status Pengesahan</span><strong>${solvedInLvl === 10 ? `LENGKAP 100%` : `DALAM PROSES`}</strong></div>
+        </div>
+
+        <table class="pdf-table">
+          <thead>
+            <tr>
+              <th>Kod</th>
+              <th>Tajuk Tugasan</th>
+              <th>Koordinat Diberi</th>
+              <th>Jawapan Murid</th>
+              <th>Jawapan Sebenar</th>
+              <th>Petunjuk</th>
+              <th>Status & Markah</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <div class="pdf-footer-note">
+          <span>Dijana secara automatik oleh Aplikasi Escape Room Kartun 3D Matematik Tingkatan 2.</span>
+          <span>Sila hantar fail PDF ini kepada ${escapeHtml(appState.teacherName)}.</span>
+        </div>
+      `;
+    }
+
+    function openPdfPreviewAndSave(isAutoCompleted) {
+      if (!appState.studentName) {
+        openStudentModal(false);
+        return;
+      }
+      if (isAutoCompleted) SoundFX.levelComplete();
+      else SoundFX.click();
+
+      const lvlIdx = appState.currentLevel;
+      const lvlObj = LEVELS[lvlIdx];
+      const solvedInLvl = getLevelSolvedCount(lvlIdx);
+
+      const modal = document.getElementById(`pdf-ready-modal`);
+      const titleEl = document.getElementById(`pdf-modal-title`);
+      const summaryEl = document.getElementById(`pdf-modal-summary`);
+      const statsEl = document.getElementById(`pdf-modal-stats`);
+      const nextBtn = document.getElementById(`btn-modal-next-level`);
+
+      if (titleEl) {
+        titleEl.textContent = isAutoCompleted
+          ? `Tahniah! Semua 10 PIN ${lvlObj.label} Selesai!`
+          : `Laporan PDF — ${lvlObj.label} (${lvlObj.name})`;
+      }
+      if (summaryEl) {
+        summaryEl.innerHTML = `Rekod keputusan lengkap untuk <strong>${escapeHtml(appState.studentName)} (${escapeHtml(appState.studentClass)})</strong> telah disusun. Tekan butang <strong>"Simpan Sebagai PDF Sekarang"</strong> di bawah, pilih <em>Save as PDF</em>, dan hantar fail PDF tersebut kepada <strong>${escapeHtml(appState.teacherName)}</strong>.`;
+      }
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="hud-tile is-mint">
+            <span class="hud-label">PIN Selesai (${lvlObj.label})</span>
+            <span class="hud-value is-mint">${solvedInLvl} / 10</span>
+            <span class="hud-caption">${lvlObj.name} 3D</span>
+          </div>
+          <div class="hud-tile is-pink">
+            <span class="hud-label">Skor Bintang</span>
+            <span class="hud-value is-pink">${appState.score}</span>
+            <span class="hud-caption">Masa: ${formatTime(appState.elapsedSeconds)}</span>
+          </div>
+        `;
+      }
+      if (nextBtn) {
+        if (lvlIdx < 2) {
+          nextBtn.textContent = `Ke ${LEVELS[lvlIdx + 1].label} →`;
+          nextBtn.classList.remove(`hidden`);
+        } else {
+          nextBtn.classList.add(`hidden`);
+        }
+      }
+
+      buildPrintablePdfDocument();
+      if (modal) modal.classList.remove(`hidden`);
+    }
+
+    function triggerBrowserPdfSave() {
+      SoundFX.click();
+      buildPrintablePdfDocument();
+      const origTitle = document.title;
+      const safeName = (appState.studentName || `Murid`).replace(/[^a-zA-Z0-9_-]+/g, `_`);
+      const safeClass = (appState.studentClass || `Kelas`).replace(/[^a-zA-Z0-9_-]+/g, `_`);
+      const lvlName = LEVELS[appState.currentLevel].name.replace(/\s+/g, `_`);
+      document.title = `Laporan_Kartun3D_${safeName}_${safeClass}_${lvlName}`;
+      window.print();
+      setTimeout(function () { document.title = origTitle; }, 1000);
+    }
+
+    function closePdfModal() {
+      SoundFX.click();
+      const modal = document.getElementById(`pdf-ready-modal`);
+      if (modal) modal.classList.add(`hidden`);
+    }
+
+    function proceedToNextLevel() {
+      closePdfModal();
+      if (appState.currentLevel < 2) selectLevel(appState.currentLevel + 1);
+    }
+
+    // =========================================================================
+    // 9. PENGURUSAN PROFIL & ANTARA MUKA PERMAINAN
+    // =========================================================================
+    function updateStudentHeaderBar() {
+      const nameEl = document.getElementById(`display-student-name`);
+      const classEl = document.getElementById(`display-student-class`);
+      const teacherEl = document.getElementById(`display-teacher-name`);
+      if (nameEl) nameEl.textContent = appState.studentName || `Belum Ditetapkan`;
+      if (classEl) classEl.textContent = appState.studentClass || `—`;
+      if (teacherEl) teacherEl.textContent = appState.teacherName || `—`;
+    }
+
+    function openStudentModal(allowCancel) {
+      const modal = document.getElementById(`student-modal`);
+      const nameInput = document.getElementById(`input-student-name`);
+      const classInput = document.getElementById(`input-student-class`);
+      const teacherInput = document.getElementById(`input-teacher-name`);
+      const levelSelect = document.getElementById(`input-start-level`);
+      const cancelBtn = document.getElementById(`btn-cancel-profile`);
+      if (!modal) return;
+
+      if (nameInput) nameInput.value = appState.studentName || ``;
+      if (classInput) classInput.value = appState.studentClass || ``;
+      if (teacherInput) teacherInput.value = appState.teacherName || ``;
+      if (levelSelect) levelSelect.value = String(appState.currentLevel || 0);
+      if (cancelBtn) cancelBtn.classList.toggle(`hidden`, !allowCancel);
+
+      modal.classList.remove(`hidden`);
+      if (nameInput) nameInput.focus();
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById(`student-modal`);
+      if (modal) modal.classList.add(`hidden`);
+    }
+
+    function saveStudentProfile(evt) {
+      evt.preventDefault();
+      SoundFX.ensureCtx();
+      SoundFX.hint();
+
+      const nameInput = document.getElementById(`input-student-name`);
+      const classInput = document.getElementById(`input-student-class`);
+      const teacherInput = document.getElementById(`input-teacher-name`);
+      const levelSelect = document.getElementById(`input-start-level`);
+
+      const newName = nameInput.value.trim();
+      const newClass = classInput.value.trim();
+      const newTeacher = teacherInput.value.trim();
+      const chosenLevel = levelSelect ? Number(levelSelect.value) : 0;
+
+      if (!newName || !newClass || !newTeacher) return;
+
+      appState.studentName = newName;
+      appState.studentClass = newClass;
+      appState.teacherName = newTeacher;
+      appState.currentLevel = chosenLevel;
+      appState.currentQ = 0;
+
+      autoSaveState();
+      refreshAll();
+      closeStudentModal();
+    }
+
+    function updateHud() {
+      const totalSolved = getTotalSolvedCount();
+      const lvlIdx = appState.currentLevel;
+      const lvlObj = LEVELS[lvlIdx];
+      const levelSolved = getLevelSolvedCount(lvlIdx);
+
+      const timerEl = document.getElementById(`hud-timer`);
+      if (timerEl) timerEl.textContent = formatTime(appState.elapsedSeconds);
+
+      const scoreEl = document.getElementById(`hud-score`);
+      if (scoreEl) scoreEl.textContent = String(appState.score);
+
+      const lvlProgEl = document.getElementById(`hud-level-progress`);
+      if (lvlProgEl) lvlProgEl.textContent = `${levelSolved} / 10`;
+
+      const progBarEl = document.getElementById(`hud-progress-bar`);
+      if (progBarEl) progBarEl.style.width = `${(levelSolved / 10) * 100}%`;
+
+      const progEl = document.getElementById(`hud-progress`);
+      if (progEl) progEl.textContent = `Jumlah semua aras: ${totalSolved} / 30`;
+
+      const doorEl = document.getElementById(`hud-door-status`);
+      const doorCapEl = document.getElementById(`hud-door-caption`);
+      if (doorEl && doorCapEl) {
+        if (levelSolved === 10) {
+          doorEl.textContent = `LENGKAP!`;
+          doorEl.className = `hud-value is-mint`;
+          doorCapEl.textContent = `Sedia untuk muat turun PDF penuh`;
+        } else {
+          doorEl.textContent = `${levelSolved}/10 PIN`;
+          doorEl.className = `hud-value is-yellow`;
+          doorCapEl.textContent = `${10 - levelSolved} soalan lagi dalam ${lvlObj.label}`;
+        }
+      }
+
+      const pdfTitleEl = document.getElementById(`pdf-bar-title`);
+      if (pdfTitleEl) {
+        pdfTitleEl.textContent = `📑 LAPORAN KEPUTUSAN ${lvlObj.label.toUpperCase()} (${levelSolved}/10 SELESAI) — AUTO-SIMPAN KE PDF`;
+      }
+
+      const rangeBadge = document.getElementById(`grid-range-badge`);
+      if (rangeBadge) {
+        rangeBadge.textContent = lvlObj.showQuadrants
+          ? `4 SUKUAN (${lvlObj.gridMin} HINGGA +${lvlObj.gridMax})`
+          : `SUKUAN I (0 HINGGA ${lvlObj.gridMax})`;
+      }
+
+      LEVELS.forEach(function (lvl, idx) {
+        const metaEl = document.getElementById(`meta-level-${idx}`);
+        const solvedInLvl = getLevelSolvedCount(idx);
+        const descriptions = [`Jarak & Pythagoras asas`, `Nilai perpuluhan & laluan`, `4 sukuan & koordinat`];
+        if (metaEl) metaEl.textContent = `${solvedInLvl}/10 PIN — ${descriptions[idx]}`;
+
+        const tabBtn = document.getElementById(`tab-level-${idx}`);
+        const doneBadge = document.getElementById(`badge-done-${idx}`);
+        if (tabBtn) {
+          const active = idx === appState.currentLevel;
+          tabBtn.classList.toggle(`is-active`, active);
+          tabBtn.classList.toggle(`is-completed`, solvedInLvl === 10);
+          tabBtn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        }
+        if (doneBadge) doneBadge.classList.toggle(`hidden`, solvedInLvl < 10);
+      });
+    }
+
+    function renderPinNodes() {
+      const container = document.getElementById(`pin-nodes-container`);
+      const sectorLabel = document.getElementById(`sector-label`);
+      const lvl = getCurrentLevel();
+      if (sectorLabel) sectorLabel.textContent = `NOD KUNCI ${lvl.name.toUpperCase()} (1–10):`;
+      if (!container) return;
+      container.innerHTML = ``;
+
+      lvl.questions.forEach(function (q, idx) {
+        const key = getQuestionKey(appState.currentLevel, idx);
+        const isSolved = Boolean(appState.solved[key]);
+        const isCurrent = idx === appState.currentQ;
+
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `pin-node` + (isCurrent ? ` is-current` : ``) + (isSolved ? ` is-solved` : ``);
+        btn.onclick = function () {
+          SoundFX.click();
+          selectQuestion(idx);
+        };
+        const statusIcon = isSolved ? `🔓` : `🔒`;
+        btn.innerHTML = `<span aria-hidden="true">${statusIcon}</span> <span>PIN ${idx + 1}</span>`;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderQuestionPanel() {
+      const lvl = getCurrentLevel();
+      const q = getCurrentQuestion();
+      const key = getQuestionKey(appState.currentLevel, appState.currentQ);
+      const isSolved = Boolean(appState.solved[key]);
+
+      const codeBadge = document.getElementById(`question-code-badge`);
+      if (codeBadge) codeBadge.textContent = `${lvl.name.toUpperCase()} // PIN ${String(appState.currentQ + 1).padStart(2, `0`)}`;
+
+      const statusBadge = document.getElementById(`question-status-badge`);
+      if (statusBadge) {
+        if (isSolved) {
+          statusBadge.textContent = `🔓 TERBUKA`;
+          statusBadge.className = `badge-tag`;
+        } else {
+          statusBadge.textContent = `🔒 TERKUNCI`;
+          statusBadge.className = `badge-tag is-yellow`;
+        }
+      }
+
+      const titleEl = document.getElementById(`question-title`);
+      if (titleEl) titleEl.textContent = q.title;
+
+      const textEl = document.getElementById(`question-text`);
+      if (textEl) textEl.textContent = q.scenario;
+
+      const chipsEl = document.getElementById(`coords-chips`);
+      if (chipsEl) {
+        chipsEl.innerHTML = q.coords.map(function (c) {
+          return `<span class="coord-chip"><strong>DATA:</strong> ${c}</span>`;
+        }).join(``);
+      }
+
+      const hintTextEl = document.getElementById(`hint-text`);
+      if (hintTextEl) hintTextEl.textContent = q.hintText;
+
+      const hintPanel = document.getElementById(`hint-panel`);
+      const hintBtnLabel = document.getElementById(`btn-hint-label`);
+      if (hintPanel && hintBtnLabel) {
+        if (appState.hintVisible) {
+          hintPanel.classList.remove(`hidden`);
+          hintBtnLabel.textContent = `Sembunyikan Petunjuk`;
+        } else {
+          hintPanel.classList.add(`hidden`);
+          hintBtnLabel.textContent = `Tunjuk Petunjuk (Hint)`;
+        }
+      }
+
+      const noteEl = document.getElementById(`input-format-note`);
+      if (noteEl) noteEl.textContent = q.inputNote;
+
+      const pinInput = document.getElementById(`pin-input`);
+      if (pinInput) {
+        pinInput.value = isSolved ? String(q.answer) : ``;
+        pinInput.disabled = isSolved;
+      }
+
+      const verifyBtn = document.getElementById(`btn-verify-pin`);
+      if (verifyBtn) verifyBtn.disabled = isSolved;
+
+      const feedbackBanner = document.getElementById(`feedback-banner`);
+      const solutionCard = document.getElementById(`solution-card`);
+      const solutionSteps = document.getElementById(`solution-steps`);
+
+      if (isSolved) {
+        setComicBubble(`🥳`, `Yeay! Jawapan ${q.answer} tepat! Kiko dah dapat Bintang Kristal!`);
+        if (feedbackBanner) {
+          feedbackBanner.className = `feedback-banner is-success`;
+          const fh = document.getElementById(`feedback-heading`);
+          const fm = document.getElementById(`feedback-message`);
+          if (fh) fh.textContent = `🎉 KUNCI TERBUKA // KOD PIN ${q.answer} TEPAT!`;
+          if (fm) fm.textContent = `Hebat! Saksikan watak kartun melompat gembira dan teruskan ke PIN seterusnya.`;
+        }
+        if (solutionCard && solutionSteps) {
+          solutionSteps.innerHTML = q.solutionSteps.map(function (s) { return `<li>${s}</li>`; }).join(``);
+          solutionCard.classList.remove(`hidden`);
+        }
+      } else {
+        setComicBubble(fcState.mascot, `Misi PIN ${appState.currentQ + 1}: Kira jarak pada grid 3D untuk bantu Kiko!`);
+        if (feedbackBanner) feedbackBanner.classList.add(`hidden`);
+        if (solutionCard) solutionCard.classList.add(`hidden`);
+      }
+
+      const prevBtn = document.getElementById(`btn-prev-q`);
+      const nextBtn = document.getElementById(`btn-next-q`);
+      if (prevBtn) prevBtn.disabled = (appState.currentQ === 0);
+      if (nextBtn) nextBtn.disabled = (appState.currentQ === 9);
+    }
+
+    function selectLevel(levelIdx) {
+      SoundFX.click();
+      appState.currentLevel = levelIdx;
+      appState.currentQ = 0;
+      appState.hintVisible = false;
+      appState.cursorCoord = null;
+      if (Stage3D.cursorMesh) Stage3D.cursorMesh.visible = false;
+      autoSaveState();
+      refreshAll();
+    }
+
+    function selectQuestion(qIdx) {
+      appState.currentQ = qIdx;
+      appState.hintVisible = false;
+      appState.cursorCoord = null;
+      if (Stage3D.cursorMesh) Stage3D.cursorMesh.visible = false;
+      autoSaveState();
+      refreshAll();
+    }
+
+    function navigateQuestion(delta) {
+      const nextQ = appState.currentQ + delta;
+      if (nextQ >= 0 && nextQ <= 9) {
+        SoundFX.click();
+        appState.currentQ = nextQ;
+        appState.hintVisible = false;
+        appState.cursorCoord = null;
+        if (Stage3D.cursorMesh) Stage3D.cursorMesh.visible = false;
+        autoSaveState();
+        refreshAll();
+      }
+    }
+
+    function toggleHint() {
+      const key = getQuestionKey(appState.currentLevel, appState.currentQ);
+      appState.hintVisible = !appState.hintVisible;
+      if (appState.hintVisible) {
+        appState.hintsUsed[key] = true;
+        SoundFX.hint();
+        setComicBubble(`💡`, `Garis panduan kuning dah dilukis pada pulau 3D. Cuba tengok!`);
+        autoSaveState();
+      } else {
+        SoundFX.click();
+      }
+      renderQuestionPanel();
+      Stage3D.buildScene();
+    }
+
+    function toggleFormulaDrawer() {
+      SoundFX.click();
+      appState.formulaVisible = !appState.formulaVisible;
+      const drawer = document.getElementById(`formula-drawer`);
+      if (drawer) drawer.classList.toggle(`hidden`, !appState.formulaVisible);
+    }
+
+    function pressKey(ch) {
+      const input = document.getElementById(`pin-input`);
+      if (!input || input.disabled) return;
+      SoundFX.click();
+      if (ch === `-`) {
+        input.value = input.value.startsWith(`-`) ? input.value.slice(1) : `-` + input.value;
+        return;
+      }
+      if (ch === `.` && input.value.includes(`.`)) return;
+      if (input.value.length >= 10) return;
+      input.value += ch;
+    }
+
+    function backspacePin() {
+      const input = document.getElementById(`pin-input`);
+      if (!input || input.disabled) return;
+      SoundFX.click();
+      input.value = input.value.slice(0, -1);
+    }
+
+    function clearPinInput() {
+      const input = document.getElementById(`pin-input`);
+      if (!input || input.disabled) return;
+      SoundFX.click();
+      input.value = ``;
+    }
+
+    function submitPinForm(evt) {
+      evt.preventDefault();
+      verifyCurrentPin();
+    }
+
+    function verifyCurrentPin() {
+      if (!appState.studentName) {
+        openStudentModal(false);
+        return;
+      }
+
+      const input = document.getElementById(`pin-input`);
+      const feedbackBanner = document.getElementById(`feedback-banner`);
+      const feedbackHeading = document.getElementById(`feedback-heading`);
+      const feedbackMsg = document.getElementById(`feedback-message`);
+      if (!input || !feedbackBanner || !feedbackHeading || !feedbackMsg) return;
+
+      const key = getQuestionKey(appState.currentLevel, appState.currentQ);
+      if (appState.solved[key]) return;
+
+      const raw = input.value.trim().replace(`,`, `.`);
+      if (!raw) {
+        SoundFX.error();
+        setComicBubble(`🤔`, `Eh, kotak jawapan masih kosong! Taip nombor dulu ya.`);
+        feedbackBanner.className = `feedback-banner is-error`;
+        feedbackHeading.textContent = `⚠️ INPUT KOSONG`;
+        feedbackMsg.textContent = `Sila masukkan nilai jawapan sebelum menyemak.`;
+        return;
+      }
+
+      const numVal = Number(raw);
+      if (Number.isNaN(numVal)) {
+        SoundFX.error();
+        setComicBubble(`😵`, `Alamak, itu bukan nombor yang sah!`);
+        feedbackBanner.className = `feedback-banner is-error`;
+        feedbackHeading.textContent = `⚠️ BUKAN NOMBOR SAH`;
+        feedbackMsg.textContent = `Pastikan kod PIN hanya mengandungi angka, tanda negatif (−), atau titik perpuluhan (.).`;
+        return;
+      }
+
+      const q = getCurrentQuestion();
+      appState.attempts[key] = (appState.attempts[key] || 0) + 1;
+      appState.studentAnswers[key] = numVal;
+
+      if (Math.abs(numVal - q.answer) <= q.tolerance) {
+        appState.solved[key] = true;
+        const usedHint = Boolean(appState.hintsUsed[key]);
+        const pointsEarned = usedHint ? 80 : 100;
+        appState.score += pointsEarned;
+
+        autoSaveState();
+        refreshAll();
+        Stage3D.triggerRobotTravel();
+
+        const updatedHeading = document.getElementById(`feedback-heading`);
+        const updatedMsg = document.getElementById(`feedback-message`);
+        if (updatedHeading) updatedHeading.textContent = `🎉 JAWAPAN TEPAT // +${pointsEarned} MATA!`;
+        if (updatedMsg) {
+          updatedMsg.textContent = usedHint
+            ? `Kod PIN ${q.answer} betul (+80 mata kerana petunjuk digunakan). Rekod disimpan automatik!`
+            : `Kod PIN ${q.answer} betul (+100 mata penuh)! Rekod disimpan automatik!`;
+        }
+
+        if (getLevelSolvedCount(appState.currentLevel) === 10) {
+          setTimeout(function () { openPdfPreviewAndSave(true); }, 950);
+        } else {
+          SoundFX.success();
+        }
+      } else {
+        SoundFX.error();
+        setComicBubble(`😅`, `Hampir tepat! Cuba semak pengiraan semula atau tekan butang Hint.`);
+        autoSaveState();
+        feedbackBanner.className = `feedback-banner is-error`;
+        feedbackHeading.textContent = `❌ JAWAPAN "${raw}" KURANG TEPAT`;
+        let tip = `Semak semula pengiraan (x₂ − x₁)² dan (y₂ − y₁)².`;
+        if (q.answer < 0 && numVal > 0) {
+          tip = `Perhatian: soalan ini memerlukan nilai koordinat negatif. Pastikan anda menyertakan tanda negatif (−).`;
+        } else if (String(q.answer).includes(`.`) && Number.isInteger(numVal)) {
+          tip = `Jawapan memerlukan punca kuasa dua yang dibundarkan kepada 2 tempat perpuluhan.`;
+        }
+        feedbackMsg.textContent = `${tip} Tekan "Tunjuk Petunjuk" untuk melihat unjuran 3D pada grid.`;
+      }
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      SoundFX.click();
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `⚠️ Sahkan Mula Semula?`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `🔄 Mula Semula`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `🔄 Mula Semula`;
+      appState.currentQ = 0;
+      appState.solved = {};
+      appState.hintsUsed = {};
+      appState.attempts = {};
+      appState.studentAnswers = {};
+      appState.score = 0;
+      appState.elapsedSeconds = 0;
+      appState.hintVisible = false;
+      appState.cursorCoord = null;
+      if (Stage3D.cursorMesh) Stage3D.cursorMesh.visible = false;
+      autoSaveState();
+      refreshAll();
+    }
+
+    function refreshAll() {
+      updateStudentHeaderBar();
+      updateHud();
+      renderPinNodes();
+      renderQuestionPanel();
+      Stage3D.buildScene();
+    }
+
+    function initApp() {
+      loadFlashcardCustomizations();
+      loadSavedState();
+      Stage3D.init();
+      Flashcard3D.init();
+      renderFlashcardUI();
+      refreshAll();
+      startTimer();
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
+'''
+
+output_path = '/mnt/data/Kit_Media_Kartun_3D_Recap_dan_Game_T2.html'
+with open(output_path, 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print(f"Saved successfully: {output_path}")
